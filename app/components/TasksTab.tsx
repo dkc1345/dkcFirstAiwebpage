@@ -62,7 +62,7 @@ export default function TasksTab({
 
   // Form state
   const [title, setTitle] = useState("");
-  const [subject, setSubject] = useState("Calculus");
+  const [subject, setSubject] = useState("");
   const [dueDate, setDueDate] = useState("");
   const [priority, setPriority] = useState<"Urgent" | "High" | "Normal" | "Low">("High");
   const [estimatedMinutes, setEstimatedMinutes] = useState(45);
@@ -116,8 +116,12 @@ export default function TasksTab({
     sound.playSuccess();
     setIsModalOpen(false);
     setTitle("");
+    setSubject("");
     setDueDate("");
     setNotes("");
+    setPriority("High");
+    setEstimatedMinutes(45);
+    setIsEditingSubject(false);
   };
 
   // Filter tasks
@@ -243,8 +247,8 @@ export default function TasksTab({
                   sound.playClick();
                 }}
                 className={`px-3 py-1.5 rounded-lg text-2xs font-semibold transition-all ${selectedStatus === status
-                    ? "bg-indigo-600 text-white shadow-sm"
-                    : "text-[var(--text-muted)] hover:text-[var(--text)]"
+                  ? "bg-indigo-600 text-white shadow-sm"
+                  : "text-[var(--text-muted)] hover:text-[var(--text)]"
                   }`}
               >
                 {status}
@@ -255,54 +259,54 @@ export default function TasksTab({
 
         {/* Subject Filter Pills */}
         {tasks.length > 0 && subjectList.length > 0 && (
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 text-scale-xs">
-          <span className="text-[var(--text-muted)] font-medium shrink-0">Subject:</span>
-          <button
-            onClick={() => {
-              setSelectedSubject("All");
-              sound.playClick();
-            }}
-            className={`px-3 py-1 rounded-lg font-medium whitespace-nowrap transition-colors ${selectedSubject === "All"
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 text-scale-xs">
+            <span className="text-[var(--text-muted)] font-medium shrink-0">Subject:</span>
+            <button
+              onClick={() => {
+                setSelectedSubject("All");
+                sound.playClick();
+              }}
+              className={`px-3 py-1 rounded-lg font-medium whitespace-nowrap transition-colors ${selectedSubject === "All"
                 ? "bg-white/20 text-white border border-white/30"
                 : "bg-white/[0.03] text-[var(--text-muted)] hover:bg-white/[0.08]"
-              }`}
-          >
-            All Subjects
-          </button>
-          {subjectList
-            .filter((s) => tasks.some((t) => t.subject === s.name))
-            .map((s) => (
-            <button
-              key={s.name}
-              onClick={() => {
-                setSelectedSubject(s.name);
-                setIsEditingSubject(false);
-                sound.playClick();
-              }}
-              className={`px-3 py-1 rounded-lg font-medium whitespace-nowrap transition-colors flex items-center gap-1.5 ${selectedSubject === s.name
-                  ? "bg-indigo-500/20 text-indigo-300 border border-indigo-500/40"
-                  : "bg-white/[0.03] text-[var(--text-muted)] hover:bg-white/[0.08]"
                 }`}
             >
-              <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: s.color }} />
-              {s.name}
+              All Subjects
             </button>
-          ))}
-          {subjectList.length > 0 && (
-            <button
-              type="button"
-              onClick={() => {
-                sound.playClick();
-                setShowDeleteAllConfirm(true);
-              }}
-              title="Delete all subjects and assignments"
-              className="px-2.5 py-1 rounded-lg font-medium whitespace-nowrap bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 border border-rose-500/30 flex items-center gap-1 transition-colors shrink-0"
-            >
-              <Trash2 className="w-3 h-3" />
-              <span>Delete All</span>
-            </button>
-          )}
-        </div>
+            {subjectList
+              .filter((s) => tasks.some((t) => t.subject === s.name))
+              .map((s) => (
+                <button
+                  key={s.name}
+                  onClick={() => {
+                    setSelectedSubject(s.name);
+                    setIsEditingSubject(false);
+                    sound.playClick();
+                  }}
+                  className={`px-3 py-1 rounded-lg font-medium whitespace-nowrap transition-colors flex items-center gap-1.5 ${selectedSubject === s.name
+                    ? "bg-indigo-500/20 text-indigo-300 border border-indigo-500/40"
+                    : "bg-white/[0.03] text-[var(--text-muted)] hover:bg-white/[0.08]"
+                    }`}
+                >
+                  <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: s.color }} />
+                  {s.name}
+                </button>
+              ))}
+            {subjectList.length > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  sound.playClick();
+                  setShowDeleteAllConfirm(true);
+                }}
+                title="Delete all subjects and assignments"
+                className="px-2.5 py-1 rounded-lg font-medium whitespace-nowrap bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 border border-rose-500/30 flex items-center gap-1 transition-colors shrink-0"
+              >
+                <Trash2 className="w-3 h-3" />
+                <span>Delete All</span>
+              </button>
+            )}
+          </div>
         )}
       </div>
 
@@ -319,8 +323,8 @@ export default function TasksTab({
                 onClick={() => handleToggle(task.id)}
                 style={{ padding: 0 }}
                 className={`mt-1 w-6 h-6 rounded-lg border flex items-center justify-center transition-all ${task.completed
-                    ? "bg-emerald-500/20 border-emerald-500 text-emerald-400"
-                    : "border-slate-500 hover:border-indigo-400 bg-white/[0.03]"
+                  ? "bg-emerald-500/20 border-emerald-500 text-emerald-400"
+                  : "border-slate-500 hover:border-indigo-400 bg-white/[0.03]"
                   }`}
               >
                 {task.completed && <CheckCircle2 className="w-4 h-4 text-emerald-400" />}
@@ -348,10 +352,10 @@ export default function TasksTab({
 
                   <span
                     className={`text-2xs font-bold px-2 py-0.5 rounded uppercase tracking-wider ${task.priority === "Urgent"
-                        ? "bg-rose-500/20 text-rose-300 border border-rose-500/30"
-                        : task.priority === "High"
-                          ? "bg-amber-500/20 text-amber-300 border border-amber-500/30"
-                          : "bg-blue-500/20 text-blue-300 border border-blue-500/30"
+                      ? "bg-rose-500/20 text-rose-300 border border-rose-500/30"
+                      : task.priority === "High"
+                        ? "bg-amber-500/20 text-amber-300 border border-amber-500/30"
+                        : "bg-blue-500/20 text-blue-300 border border-blue-500/30"
                       }`}
                   >
                     {task.priority}
@@ -544,7 +548,7 @@ export default function TasksTab({
                   </label>
                   <input
                     type="text"
-                    placeholder="e.g. Calculus, Biology"
+                    placeholder="(Subject)"
                     value={subject}
                     onChange={(e) => setSubject(e.target.value)}
                     className="w-full px-3.5 py-2 rounded-xl bg-white/[0.05] border border-white/10 text-white text-sm focus:outline-none focus:border-indigo-400"

@@ -96,11 +96,10 @@ export default function DashboardTab({
               </h1>
 
               <p className="text-scale-sm sm:text-scale-base text-zinc-400 leading-relaxed mb-5 text-left">
-                You have{" "}
+                You have{' '}
                 <span className="font-bold text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded-md border border-rose-500/20">
                   {pendingTasks.length} tasks
-                </span>{" "}
-                pending and a weighted GPA of{" "}
+                </span>{' '}pending and a weighted GPA of{' '}
                 <span className="font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-md border border-emerald-500/20">
                   {weightedGpa}
                 </span>
@@ -108,15 +107,6 @@ export default function DashboardTab({
               </p>
 
               <div className="flex flex-wrap items-center gap-3">
-                <button
-                  id="start-focus-btn"
-                  onClick={() => go("pomodoro")}
-                  className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-indigo-400 text-white text-scale-sm font-bold transition-all hover:scale-105 active:scale-95 shadow-lg shadow-indigo-500/25 cursor-pointer"
-                  style={{ padding: "10px 20px", margin: "5px 0" }}
-                >
-                  <Flame className="w-3.5 h-3.5" /> Start Focus Session
-                  <ArrowRight className="w-3.5 h-3.5 ml-0.5" />
-                </button>
                 {!user ? (
                   <button
                     id="sign-in-btn"
@@ -125,15 +115,7 @@ export default function DashboardTab({
                   >
                     <LogIn className="w-3.5 h-3.5" /> Sign In
                   </button>
-                ) : (
-                  <button
-                    id="review-homework-btn"
-                    onClick={() => go("tasks")}
-                    className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] text-zinc-300 text-scale-sm font-semibold border border-white/[0.08] hover:border-indigo-500/30 transition-all cursor-pointer"
-                  >
-                    <CheckSquare className="w-3.5 h-3.5" /> Review Homework ({pendingTasks.length})
-                  </button>
-                )}
+                ) : null}
               </div>
             </div>
 
@@ -169,30 +151,38 @@ export default function DashboardTab({
         {
           [
             {
-              label: "Pending Tasks", value: String(pendingTasks.length),
+              label: "Pending Tasks",
+              value: String(pendingTasks.length),
               sub: `${completedTasks.length} of ${tasks.length} done`,
-              icon: <CheckSquare className="w-4 h-4" />,
+              icon: <CheckSquare className="w-4 h-4" />, // no trailing backslash
               iconCls: "text-indigo-400 bg-indigo-500/10 border-indigo-500/20",
-              tab: "tasks" as TabKey, progress: taskProgress, barCls: "from-indigo-500 to-violet-400",
+              tab: "tasks" as TabKey,
+              progress: taskProgress,
+              barCls: "from-indigo-500 to-violet-400",
             },
             {
-              label: "Weighted GPA", value: weightedGpa,
+              label: "Weighted GPA",
+              value: weightedGpa,
               sub: `Unweighted: ${unweightedGpa}`,
-              icon: <Award className="w-4 h-4" />,
+              icon: <Award className="w-4 h-4" />, // no trailing backslash
               iconCls: "text-emerald-400 bg-emerald-500/10 border-emerald-500/20",
               tab: "gpa" as TabKey,
             },
             {
-              label: "Study Time", value: `${todayFocusMinutes}m`,
+              label: "Study Time",
+              value: `${todayFocusMinutes}m`,
               sub: "Target: 90 min/day",
-              icon: <Clock className="w-4 h-4" />,
+              icon: <Clock className="w-4 h-4" />, // no trailing backslash
               iconCls: "text-cyan-400 bg-cyan-500/10 border-cyan-500/20",
-              tab: "pomodoro" as TabKey, progress: studyProgress, barCls: "from-cyan-500 to-sky-400",
+              tab: "pomodoro" as TabKey,
+              progress: studyProgress,
+              barCls: "from-cyan-500 to-sky-400",
             },
             {
-              label: "Next Class", value: "AP Calc BC",
+              label: "Next Class",
+              value: "AP Calc BC",
               sub: "Period 1 · Room 304",
-              icon: <Calendar className="w-4 h-4" />,
+              icon: <Calendar className="w-4 h-4" />, // no trailing backslash
               iconCls: "text-purple-400 bg-purple-500/10 border-purple-500/20",
               tab: "schedule" as TabKey,
             },
@@ -203,8 +193,7 @@ export default function DashboardTab({
               onClick={() => go(card.tab)}
               className="dashboard-kpi-card glass-panel glass-panel-hover p-5 sm:p-6 cursor-pointer group hover-lift relative overflow-hidden rounded-2xl"
             >
-              {/* Subtle background accent */}
-              <div className={`absolute -right-3 -top-3 w-16 h-16 rounded-full blur-2xl opacity-25 pointer-events-none ${card.iconCls.split(" ")[1]}`} />
+              <div className={`absolute -right-3 -top-3 w-16 h-16 rounded-full blur-2xl opacity-25 pointer-events-none ${card.iconCls.split(' ')[1]}`} />
 
               <div className="flex items-start justify-between mb-3.5">
                 <p className="text-2xs font-bold tracking-wider text-zinc-500 uppercase">{card.label}</p>
@@ -227,10 +216,10 @@ export default function DashboardTab({
             </div>
           ))
         }
-      </div >
+      </div>
 
       {/* ── Main Content Grid ────────────────────────── */}
-      < div className="grid grid-cols-1 lg:grid-cols-3 min-w-0" style={{ gap: 'var(--section-gap)' }}>
+      <div className="grid grid-cols-1 lg:grid-cols-3 min-w-0" style={{ gap: 'var(--section-gap)' }}>
 
         {/* ── Priority Homework (2-col) ─── */}
         <div className="lg:col-span-2 glass-panel min-w-0 overflow-hidden rounded-2xl" style={{ padding: 0 }}>
@@ -264,84 +253,61 @@ export default function DashboardTab({
 
           {/* Task list */}
           <div className="p-5 sm:p-6 pb-6 sm:pb-7 flex flex-col gap-3">
-            {
-              pendingTasks.slice(0, 5).map((task, i) => (
-                <div
-                  key={task.id}
-                  className="flex items-center gap-3.5 p-4 rounded-xl bg-white/[0.025] border border-[var(--border)] hover:border-indigo-500/30 hover:bg-white/[0.04] transition-all group stagger-item animate-slide-up"
+            {pendingTasks.slice(0, 5).map((task) => (
+              <div
+                key={task.id}
+                className="flex items-center gap-3.5 p-4 rounded-xl bg-white/[0.025] border border-[var(--border)] hover:border-indigo-500/30 hover:bg-white/[0.04] transition-all group stagger-item animate-slide-up"
+                style={{ margin: "5px" }}
+              >
+                <button
+                  id={`toggle-task-${task.id}`}
+                  onClick={() => { onToggleTask(task.id); sound.playSuccess(); }}
+                  className={`w-5 h-5 shrink-0 rounded-[6px] flex items-center justify-center transition-all cursor-pointer ${task.completed ? "bg-emerald-500 border-0" : "border-[1.5px] border-zinc-600/80 hover:border-indigo-400 hover:bg-indigo-500/10"}`}
                   style={{ margin: "5px" }}
                 >
-                  {/* Checkbox */}
-                  <button
-                    id={`toggle-task-${task.id}`}
-                    onClick={() => { onToggleTask(task.id); sound.playSuccess(); }}
-                    className={`
-                    w-5 h-5 shrink-0 rounded-[6px] flex items-center justify-center
-                    transition-all cursor-pointer
-                    ${task.completed
-                        ? "bg-emerald-500 border-0"
-                        : "border-[1.5px] border-zinc-600/80 hover:border-indigo-400 hover:bg-indigo-500/10"
-                      }
-                  `}
-                    style={{ margin: "5px" }}
-                  >
-                    {task.completed && <CheckCircle2 className="w-3.5 h-3.5 text-white" />}
-                  </button>
+                  {task.completed && <CheckCircle2 className="w-3.5 h-3.5 text-white" />}
+                </button>
 
-                  {/* Content */}
-                  <div className="flex-1 min-w-0">
-                    <p className={`text-scale-sm font-medium truncate transition-all ${task.completed ? "line-through text-zinc-600" : "text-zinc-200"}`}>
-                      {task.title}
-                    </p>
-                    <div className="flex flex-wrap items-center gap-2 mt-1.5">
-                      <span
-                        className="text-2xs font-bold px-2.5 py-1 rounded-md"
-                        style={{ backgroundColor: `${task.subjectColor}18`, color: task.subjectColor, border: `1px solid ${task.subjectColor}30`, margin: "2px 0" }}
-                      >
-                        {task.subject}
-                      </span>
-                      <span className="text-2xs text-zinc-400">{task.dueDate}</span>
-                      <span className="text-2xs text-zinc-500 flex items-center gap-1">
-                        <Clock className="w-3 h-3" /> ~{task.estimatedMinutes}m
-                      </span>
-                    </div>
+                <div className="flex-1 min-w-0">
+                  <p className={`text-scale-sm font-medium truncate transition-all ${task.completed ? "line-through text-zinc-600" : "text-zinc-200"}`}>{task.title}</p>
+                  <div className="flex flex-wrap items-center gap-2 mt-1.5">
+                    <span
+                      className="text-2xs font-bold px-2.5 py-1 rounded-md"
+                      style={{ backgroundColor: `${task.subjectColor}18`, color: task.subjectColor, border: `1px solid ${task.subjectColor}30`, margin: "2px 0" }}
+                    >
+                      {task.subject}
+                    </span>
+                    <span className="text-2xs text-zinc-400">{task.dueDate}</span>
+                    <span className="text-2xs text-zinc-500 flex items-center gap-1">
+                      <Clock className="w-3 h-3" /> ~{task.estimatedMinutes}m
+                    </span>
                   </div>
-
-                  {/* Priority badge */}
-                  <span
-                    className={`shrink-0 text-2xs font-black px-3 py-1.5 rounded-lg uppercase tracking-widest ${task.priority === "Urgent"
-                      ? "bg-rose-500/12 text-rose-400 border border-rose-500/20"
-                      : task.priority === "High"
-                        ? "bg-amber-500/12 text-amber-400 border border-amber-500/20"
-                        : "bg-blue-500/12 text-blue-400 border border-blue-500/20"
-                      }`}
-                    style={{ margin: "5px" }}
-                  >
-                    {task.priority}
-                  </span>
                 </div>
-              ))
-            }
 
-            {
-              pendingTasks.length === 0 && (
-                <div className="py-12 text-center animate-scaleIn">
-                  <p className="text-scale-base font-bold text-white mb-1">All caught up!</p>
-                  <p className="text-scale-xs text-zinc-500">No pending homework tasks. Great work!</p>
-                </div>
-              )
-            }
-          </div >
-        </div >
+                <span
+                  className={`shrink-0 text-2xs font-black px-3 py-1.5 rounded-lg uppercase tracking-widest ${task.priority === "Urgent" ? "bg-rose-500/12 text-rose-400 border border-rose-500/20" : task.priority === "High" ? "bg-amber-500/12 text-amber-400 border border-amber-500/20" : "bg-blue-500/12 text-blue-400 border border-blue-500/20"}`}
+                  style={{ margin: "5px" }}
+                >
+                  {task.priority}
+                </span>
+              </div>
+            ))}
+
+            {pendingTasks.length === 0 && (
+              <div className="py-12 text-center animate-scaleIn">
+                <p className="text-scale-base font-bold text-white mb-1">All caught up!</p>
+                <p className="text-scale-xs text-zinc-500">No pending homework tasks. Great work!</p>
+              </div>
+            )}
+          </div>
+        </div>
 
         {/* ── Right Column ─── */}
-        < div className="flex flex-col min-w-0" style={{ gap: 'var(--section-gap)' }}>
+        <div className="flex flex-col min-w-0" style={{ gap: 'var(--section-gap)' }}>
 
           {/* Daily Mindset */}
-          < div className="glass-panel relative overflow-hidden rounded-2xl p-6 sm:p-7" >
-            {/* Ambient glow */}
-            < div className="absolute -right-4 -bottom-4 w-24 h-24 bg-amber-400/8 rounded-full blur-2xl pointer-events-none" />
-
+          <div className="glass-panel relative overflow-hidden rounded-2xl p-6 sm:p-7" >
+            <div className="absolute -right-4 -bottom-4 w-24 h-24 bg-amber-400/8 rounded-full blur-2xl pointer-events-none" />
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center">
@@ -352,23 +318,22 @@ export default function DashboardTab({
               <button
                 id="shuffle-quote-btn"
                 onClick={() => { sound.playClick(); setQuoteIdx((p) => (p + 1) % motivationalQuotes.length); }}
-                className="p-1.5 rounded-lg text-zinc-500 hover:text-zinc-300 hover:bg-white/[0.06] transition-all cursor-pointer group"
+                className="p-1.5 rounded-lg text-zinc-5 hover:text-zinc-300 hover:bg-white/[0.06] transition-all cursor-pointer group"
                 title="Shuffle quote"
               >
                 <RotateCcw className="w-3.5 h-3.5 group-hover:rotate-180 transition-transform duration-500" />
               </button>
             </div>
-
             <blockquote className="text-[13px] text-zinc-300 italic leading-relaxed border-l-2 border-indigo-500/50 pl-4 mb-3">
               &ldquo;{currentQuote.text}&rdquo;
             </blockquote>
             <p className="text-right text-scale-xs font-semibold text-indigo-400">— {currentQuote.author}</p>
-          </div >
-        </div >
-      </div >
+          </div>
+        </div>
+      </div>
 
       {/* ── Quick Access Cards ────────────────────────── */}
-      < div className="min-w-0" >
+      <div className="min-w-0" >
         <div className="flex items-center gap-2 mb-4">
           <Zap className="w-4 h-4 text-indigo-400" />
           <p className="text-2xs font-bold tracking-[0.12em] uppercase text-zinc-500">Quick Access</p>
@@ -392,8 +357,8 @@ export default function DashboardTab({
             </button>
           ))}
         </div>
-      </div >
+      </div>
 
-    </div >
+    </div>
   );
 }
