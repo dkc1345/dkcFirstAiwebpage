@@ -420,10 +420,7 @@ export default function ScheduleTab() {
             <div
               key={item.period}
               id={`schedule-period-${item.period}`}
-              onClick={() => {
-                setSelectedPeriodDetail(item);
-                sound.playClick();
-              }}
+
               className={`glass-panel p-4 sm:p-5 transition-all duration-200 cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative overflow-hidden group ${isCurrent
                 ? "border-indigo-500/50 bg-indigo-950/30 shadow-lg shadow-indigo-500/10 ring-1 ring-indigo-400/40"
                 : "hover:border-white/20"
@@ -473,7 +470,7 @@ export default function ScheduleTab() {
                   type="button"
                   onClick={(e) => openEditForm(item, e)}
                   title="Edit class"
-                  className="p-2 rounded-xl bg-white/[0.04] hover:bg-indigo-500/15 text-[var(--text-muted)] hover:text-indigo-400 border border-[var(--border)] transition-colors"
+                  className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/[0.04] hover:bg-indigo-500/15 text-[var(--text-muted)] hover:text-indigo-400 border border-[var(--border)] transition-colors ml-auto"
                 >
                   <Pencil className="w-3.5 h-3.5" />
                 </button>
@@ -491,7 +488,7 @@ export default function ScheduleTab() {
                     setSelectedPeriodDetail(item);
                     sound.playClick();
                   }}
-                  className="px-3 py-1.5 rounded-xl bg-white/[0.05] hover:bg-white/10 text-slate-300 text-xs font-semibold border border-white/5 transition-colors flex items-center gap-1.5"
+                  className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/[0.04] hover:bg-indigo-500/15 text-[var(--text-muted)] hover:text-indigo-400 border border-[var(--border)] transition-colors ml-auto"
                 >
                   <span>Class Details</span>
                   <ExternalLink className="w-3.5 h-3.5" />
@@ -509,7 +506,7 @@ export default function ScheduleTab() {
             <div className="flex items-center justify-between border-b border-white/10 pb-3">
               <div>
                 <span className="text-xs font-bold text-indigo-400 uppercase tracking-wider">
-                  Period {selectedPeriodDetail.period} • {selectedPeriodDetail.category}
+                  Period {selectedPeriodDetail.period}
                 </span>
                 <h3 className="text-lg font-bold text-white">{selectedPeriodDetail.course}</h3>
               </div>
@@ -542,9 +539,6 @@ export default function ScheduleTab() {
               </div>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-indigo-500/10 border border-indigo-500/30 text-xs text-indigo-200">
-              <strong>Upcoming:</strong> Midterm exam review materials available on the student portal. Don&apos;t forget your scientific calculator!
-            </div>
 
             <div className="pt-2 flex justify-end">
               <button

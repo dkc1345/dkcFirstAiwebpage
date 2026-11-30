@@ -390,7 +390,15 @@ export default function TasksTab({
           </div>
         ))}
 
-        {filteredTasks.length === 0 && (
+        {filteredTasks.length === 0 && tasks.length > 0 && (
+          <div className="glass-panel p-12 text-center">
+            <h3 className="text-base font-bold text-white">Next class scheduled</h3>
+            <p className="text-xs text-slate-400 mt-1 max-w-sm mx-auto">
+              {tasks[0].title} - Due: {tasks[0].dueDate}
+            </p>
+          </div>
+        )}
+        {filteredTasks.length === 0 && tasks.length === 0 && (
           <div className="glass-panel p-12 text-center">
             <CheckSquare className="w-12 h-12 text-slate-500 mx-auto mb-3 opacity-60" />
             <h3 className="text-base font-bold text-white">No assignments found</h3>
