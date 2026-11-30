@@ -55,6 +55,8 @@ export default function GpaTab({
   const [newCourseType, setNewCourseType] = useState<"AP" | "Honors" | "Regular">("AP");
   const [newCourseGrade, setNewCourseGrade] = useState("A");
   const [newCourseCredits, setNewCourseCredits] = useState(4);
+  const [courseToDelete, setCourseToDelete] = useState<{ id: string; name: string } | null>(null);
+  const [showDeleteAllConfirm, setShowDeleteAllConfirm] = useState(false);
 
   // Final Exam Target Calculator state
   const [currentGradePct, setCurrentGradePct] = useState(91.5);
@@ -177,7 +179,22 @@ export default function GpaTab({
               <Award className="w-4 h-4 text-emerald-400" />
               Active Course Roster
             </h2>
-            <span className="text-scale-xs text-[var(--text-muted)]">{courses.length} active classes</span>
+            <div className="flex items-center gap-3">
+              <span className="text-scale-xs text-[var(--text-muted)]">{courses.length} active classes</span>
+              {courses.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    sound.playClick();
+                    setShowDeleteAllConfirm(true);
+                  }}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-600/90 hover:bg-rose-500 text-white text-xs font-semibold shadow-sm transition-colors"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>Delete All</span>
+                </button>
+              )}
+            </div>
           </div>
 
           <div className="overflow-x-auto -mx-1">
@@ -237,10 +254,8 @@ export default function GpaTab({
                     <td className="py-3 pr-2 text-right">
                       <button
                         onClick={() => {
-                          if (confirm(`Remove course "${course.name}"?`)) {
-                            onDeleteCourse(course.id);
-                            sound.playClick();
-                          }
+                          sound.playClick();
+                          setCourseToDelete({ id: course.id, name: course.name });
                         }}
                         className="text-[var(--text-subtle)] hover:text-rose-400 p-1.5 rounded-lg hover:bg-rose-500/10 transition-colors"
                         title="Delete course"
@@ -253,6 +268,94 @@ export default function GpaTab({
               </tbody>
             </table>
           </div>
+
+          {/* Delete All Courses Confirmation Modal */}
+          {showDeleteAllConfirm && (
+            <div
+              className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+              onClick={() => setShowDeleteAllConfirm(false)}
+            >
+              <div
+                className="glass-panel w-full max-w-sm space-y-4 border border-rose-500/30"
+                style={{ padding: "var(--card-padding)" }}
+                onClick={(e) => e.stopPropagation()}
+              >
+                <h3 className="text-scale-base font-bold text-[var(--text)]">
+                  Delete All Courses?
+                </h3>
+                <p className="text-scale-xs text-[var(--text-muted)]">
+                  Are you sure you want to remove all {courses.length} courses from your active course roster?
+                </p>
+                <div className="flex items-center justify-end gap-2 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      sound.playClick();
+                      setShowDeleteAllConfirm(false);
+                    }}
+                    className="px-3.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/10 text-[var(--text-muted)] text-xs font-semibold"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      sound.playClick();
+                      courses.forEach((c) => onDeleteCourse(c.id));
+                      setShowDeleteAllConfirm(false);
+                    }}
+                    className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold shadow-md"
+                  >
+                    OK
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Delete Course Confirmation Modal */}
+          {courseToDelete && (
+            <div
+              className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+              onClick={() => setCourseToDelete(null)}
+            >
+              <div
+                className="glass-panel w-full max-w-sm space-y-4 border border-rose-500/30"
+                style={{ padding: "var(--card-padding)" }}
+                onClick={(e) => e.stopPropagation()}
+              >
+                <h3 className="text-scale-base font-bold text-[var(--text)]">
+                  Remove Course?
+                </h3>
+                <p className="text-scale-xs text-[var(--text-muted)]">
+                  Are you sure you want to remove <strong className="text-[var(--text)]">{courseToDelete.name}</strong> from your active course roster?
+                </p>
+                <div className="flex items-center justify-end gap-2 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      sound.playClick();
+                      setCourseToDelete(null);
+                    }}
+                    className="px-3.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/10 text-[var(--text-muted)] text-xs font-semibold"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      sound.playClick();
+                      onDeleteCourse(courseToDelete.id);
+                      setCourseToDelete(null);
+                    }}
+                    className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold shadow-md"
+                  >
+                    OK
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* Add New Course Inline Form */}
           <form
