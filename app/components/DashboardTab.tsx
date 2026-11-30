@@ -375,7 +375,6 @@ export default function DashboardTab({
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4" style={{ gap: 'var(--card-gap)' }}>
           {[
-            { label: "Study & Quiz", icon: <BookOpen className="w-5 h-5" />, tab: "flashcards" as TabKey, color: "indigo", iconBg: "bg-indigo-500/10 border-indigo-500/20 text-indigo-400", hoverBorder: "hover:border-indigo-500/35", hoverBg: "hover:bg-indigo-500/5" },
             { label: "GPA Analytics", icon: <TrendingUp className="w-5 h-5" />, tab: "gpa" as TabKey, color: "emerald", iconBg: "bg-emerald-500/10 border-emerald-500/20 text-emerald-400", hoverBorder: "hover:border-emerald-500/35", hoverBg: "hover:bg-emerald-500/5" },
             { label: "STEM Toolkit", icon: <Compass className="w-5 h-5" />, tab: "stem" as TabKey, color: "cyan", iconBg: "bg-cyan-500/10 border-cyan-500/20 text-cyan-400", hoverBorder: "hover:border-cyan-500/35", hoverBg: "hover:bg-cyan-500/5" },
             { label: "Scratchpad", icon: <Sparkles className="w-5 h-5" />, tab: "notes" as TabKey, color: "purple", iconBg: "bg-purple-500/10 border-purple-500/20 text-purple-400", hoverBorder: "hover:border-purple-500/35", hoverBg: "hover:bg-purple-500/5" },

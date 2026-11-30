@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import confetti from "canvas-confetti";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
@@ -13,6 +13,9 @@ import {
   Clock,
   Search,
   CheckCircle2,
+  Pencil,
+  Check,
+  X,
   Calendar,
   AlertCircle,
   Sparkles,
@@ -35,8 +38,27 @@ export default function TasksTab({
   const progressBarRef = useRef<HTMLDivElement>(null);
   const [search, setSearch] = useState("");
   const [selectedSubject, setSelectedSubject] = useState<string>("All");
+  const [subjectList, setSubjectList] = useState<{ name: string; color: string }[]>([]);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("scholarsync_subjects_v1");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) {
+          setSubjectList(parsed);
+        }
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+  const [isEditingSubject, setIsEditingSubject] = useState(false);
+  const [subjectDraftName, setSubjectDraftName] = useState("");
   const [selectedStatus, setSelectedStatus] = useState<"All" | "Pending" | "Completed">("All");
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [showDeleteAllConfirm, setShowDeleteAllConfirm] = useState(false);
+  const [taskToDelete, setTaskToDelete] = useState<{ id: string; title: string } | null>(null);
 
   // Form state
   const [title, setTitle] = useState("");
@@ -45,16 +67,6 @@ export default function TasksTab({
   const [priority, setPriority] = useState<"Urgent" | "High" | "Normal" | "Low">("High");
   const [estimatedMinutes, setEstimatedMinutes] = useState(45);
   const [notes, setNotes] = useState("");
-
-  const subjects = [
-    { name: "Calculus", color: "#6366f1" },
-    { name: "Physics", color: "#06b6d4" },
-    { name: "Literature", color: "#ec4899" },
-    { name: "History", color: "#f59e0b" },
-    { name: "CompSci", color: "#10b981" },
-    { name: "Chemistry", color: "#8b5cf6" },
-    { name: "General", color: "#94a3b8" },
-  ];
 
   const handleToggle = (id: string) => {
     const target = tasks.find((t) => t.id === id);
@@ -76,12 +88,24 @@ export default function TasksTab({
     e.preventDefault();
     if (!title.trim()) return;
 
-    const matchedSubject = subjects.find((s) => s.name === subject) || subjects[0];
+    const cleanSubject = subject.trim() || "General";
+    const matchedSubject = subjectList.find(
+      (s) => s.name.toLowerCase() === cleanSubject.toLowerCase()
+    );
+    const subjectColor = matchedSubject ? matchedSubject.color : "#6366f1";
+
+    if (!matchedSubject) {
+      setSubjectList((prev) => {
+        const next = [...prev, { name: cleanSubject, color: subjectColor }];
+        localStorage.setItem("scholarsync_subjects_v1", JSON.stringify(next));
+        return next;
+      });
+    }
 
     onAddTask({
       title: title.trim(),
-      subject,
-      subjectColor: matchedSubject.color,
+      subject: cleanSubject,
+      subjectColor,
       dueDate: dueDate.trim() || "This Week",
       priority,
       estimatedMinutes: Number(estimatedMinutes) || 30,
@@ -230,6 +254,7 @@ export default function TasksTab({
         </div>
 
         {/* Subject Filter Pills */}
+        {tasks.length > 0 && subjectList.length > 0 && (
         <div className="flex items-center gap-2 overflow-x-auto pb-1 text-scale-xs">
           <span className="text-[var(--text-muted)] font-medium shrink-0">Subject:</span>
           <button
@@ -244,11 +269,14 @@ export default function TasksTab({
           >
             All Subjects
           </button>
-          {subjects.map((s) => (
+          {subjectList
+            .filter((s) => tasks.some((t) => t.subject === s.name))
+            .map((s) => (
             <button
               key={s.name}
               onClick={() => {
                 setSelectedSubject(s.name);
+                setIsEditingSubject(false);
                 sound.playClick();
               }}
               className={`px-3 py-1 rounded-lg font-medium whitespace-nowrap transition-colors flex items-center gap-1.5 ${selectedSubject === s.name
@@ -260,7 +288,22 @@ export default function TasksTab({
               {s.name}
             </button>
           ))}
+          {subjectList.length > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                sound.playClick();
+                setShowDeleteAllConfirm(true);
+              }}
+              title="Delete all subjects and assignments"
+              className="px-2.5 py-1 rounded-lg font-medium whitespace-nowrap bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 border border-rose-500/30 flex items-center gap-1 transition-colors shrink-0"
+            >
+              <Trash2 className="w-3 h-3" />
+              <span>Delete All</span>
+            </button>
+          )}
         </div>
+        )}
       </div>
 
       {/* Task List */}
@@ -326,20 +369,14 @@ export default function TasksTab({
                     <Calendar className="w-3.5 h-3.5 text-indigo-400" />
                     Due: <strong className="text-slate-300">{task.dueDate}</strong>
                   </span>
-                  <span className="flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5 text-cyan-400" />
-                    Est: {task.estimatedMinutes} minutes
-                  </span>
                 </div>
               </div>
             </div>
 
             <button
               onClick={() => {
-                if (confirm(`Delete assignment "${task.title}"?`)) {
-                  onDeleteTask(task.id);
-                  sound.playClick();
-                }
+                sound.playClick();
+                setTaskToDelete({ id: task.id, title: task.title });
               }}
               title="Delete task"
               className="text-slate-500 hover:text-rose-400 p-2 rounded-lg hover:bg-rose-500/10 transition-colors opacity-60 group-hover:opacity-100"
@@ -359,6 +396,114 @@ export default function TasksTab({
           </div>
         )}
       </div>
+
+      {/* Delete Single Assignment Confirmation Modal */}
+      {taskToDelete && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+          onClick={() => setTaskToDelete(null)}
+        >
+          <div
+            className="glass-panel w-full max-w-sm space-y-4 border border-rose-500/30"
+            style={{ padding: "var(--card-padding)" }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 className="text-scale-base font-bold text-[var(--text)]">
+              Delete Assignment?
+            </h3>
+            <p className="text-scale-xs text-[var(--text-muted)]">
+              Are you sure you want to delete <strong className="text-[var(--text)]">{taskToDelete.title}</strong>?
+            </p>
+            <div className="flex items-center justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => {
+                  sound.playClick();
+                  setTaskToDelete(null);
+                }}
+                className="px-3.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/10 text-[var(--text-muted)] text-xs font-semibold"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  sound.playClick();
+                  const deletedTask = tasks.find((t) => t.id === taskToDelete.id);
+                  onDeleteTask(taskToDelete.id);
+                  if (deletedTask) {
+                    const stillHasSubject = tasks.some(
+                      (t) => t.id !== taskToDelete.id && t.subject === deletedTask.subject
+                    );
+                    if (!stillHasSubject) {
+                      setSubjectList((prev) => {
+                        const next = prev.filter((s) => s.name !== deletedTask.subject);
+                        localStorage.setItem("scholarsync_subjects_v1", JSON.stringify(next));
+                        return next;
+                      });
+                      if (selectedSubject === deletedTask.subject) {
+                        setSelectedSubject("All");
+                      }
+                    }
+                  }
+                  setTaskToDelete(null);
+                }}
+                className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold shadow-md"
+              >
+                OK
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Delete All Confirmation Modal */}
+      {showDeleteAllConfirm && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+          onClick={() => setShowDeleteAllConfirm(false)}
+        >
+          <div
+            className="glass-panel w-full max-w-sm space-y-4 border border-rose-500/30"
+            style={{ padding: "var(--card-padding)" }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 className="text-scale-base font-bold text-[var(--text)]">
+              Delete All Subjects &amp; Assignments?
+            </h3>
+            <p className="text-scale-xs text-[var(--text-muted)]">
+              This will remove all subjects and all {tasks.length} assignments.
+            </p>
+            <div className="flex items-center justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => {
+                  sound.playClick();
+                  setShowDeleteAllConfirm(false);
+                }}
+                className="px-3.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/10 text-[var(--text-muted)] text-xs font-semibold"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  sound.playClick();
+                  tasks.forEach((t) => onDeleteTask(t.id));
+                  setSubjectList([]);
+                  localStorage.setItem("scholarsync_subjects_v1", "[]");
+                  setSelectedSubject("All");
+                  setIsEditingSubject(false);
+                  setShowDeleteAllConfirm(false);
+                }}
+                className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold shadow-md"
+              >
+                OK
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Add Task Modal */}
       {isModalOpen && (
@@ -397,17 +542,13 @@ export default function TasksTab({
                   <label className="block text-xs font-semibold text-slate-300 mb-1">
                     Subject
                   </label>
-                  <select
+                  <input
+                    type="text"
+                    placeholder="e.g. Calculus, Biology"
                     value={subject}
                     onChange={(e) => setSubject(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-[#1e293b] border border-white/10 text-white text-sm focus:outline-none focus:border-indigo-400"
-                  >
-                    {subjects.map((s) => (
-                      <option key={s.name} value={s.name}>
-                        {s.name}
-                      </option>
-                    ))}
-                  </select>
+                    className="w-full px-3.5 py-2 rounded-xl bg-white/[0.05] border border-white/10 text-white text-sm focus:outline-none focus:border-indigo-400"
+                  />
                 </div>
 
                 <div>
@@ -429,33 +570,17 @@ export default function TasksTab({
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">
-                    Due Date / Time
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="e.g. Tomorrow 11:59 PM"
-                    value={dueDate}
-                    onChange={(e) => setDueDate(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-white/[0.05] border border-white/10 text-white text-sm focus:outline-none focus:border-indigo-400"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">
-                    Est. Minutes
-                  </label>
-                  <input
-                    type="number"
-                    min="5"
-                    max="300"
-                    value={estimatedMinutes}
-                    onChange={(e) => setEstimatedMinutes(Number(e.target.value))}
-                    className="w-full px-3 py-2 rounded-xl bg-white/[0.05] border border-white/10 text-white text-sm focus:outline-none focus:border-indigo-400"
-                  />
-                </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-300 mb-1">
+                  Due Date / Time
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. Tomorrow 11:59 PM"
+                  value={dueDate}
+                  onChange={(e) => setDueDate(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl bg-white/[0.05] border border-white/10 text-white text-sm focus:outline-none focus:border-indigo-400"
+                />
               </div>
 
               <div>

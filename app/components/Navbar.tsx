@@ -26,7 +26,6 @@ export type TabKey =
   | "dashboard"
   | "tasks"
   | "pomodoro"
-  | "flashcards"
   | "gpa"
   | "stem"
   | "schedule"
@@ -88,7 +87,6 @@ export default function Navbar({
       badge: taskCount,
     },
     { key: "pomodoro", label: "Focus Lab", icon: <Timer className="w-4 h-4" /> },
-    { key: "flashcards", label: "Study & Quiz", icon: <BookOpen className="w-4 h-4" /> },
     { key: "gpa", label: "GPA Simulator", icon: <Calculator className="w-4 h-4" /> },
     { key: "stem", label: "STEM Toolkit", icon: <Compass className="w-4 h-4" /> },
     { key: "schedule", label: "Schedule", icon: <Calendar className="w-4 h-4" /> },

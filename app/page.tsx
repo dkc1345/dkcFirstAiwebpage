@@ -411,14 +411,6 @@ export default function Home() {
             />
           </div>
 
-          {/* flashcards */}
-          <div
-            style={{ display: activeTab === "flashcards" ? undefined : "none" }}
-            className="max-w-7xl mx-auto w-full flex flex-col animate-fadeIn"
-          >
-            <FlashcardsTab decks={initialDecks} />
-          </div>
-
           {/* gpa */}
           <div
             style={{ display: activeTab === "gpa" ? undefined : "none" }}

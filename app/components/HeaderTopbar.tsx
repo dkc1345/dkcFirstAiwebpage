@@ -43,11 +43,6 @@ const pageInfo: Record<TabKey, PageMeta> = {
     desc: "Pomodoro timer & sessions",
     icon: <Timer className="w-4 h-4 text-cyan-400" />,
   },
-  flashcards: {
-    label: "Study & Quiz",
-    desc: "Flashcards & practice",
-    icon: <BookOpen className="w-4 h-4 text-purple-400" />,
-  },
   gpa: {
     label: "GPA Analytics",
     desc: "Track your performance",

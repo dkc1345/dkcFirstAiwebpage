@@ -138,13 +138,6 @@ export default function CommandPaletteModal({
       action: () => onNavigateTab("pomodoro"),
     },
     {
-      id: "nav-flash",
-      title: "Practice 3D Study Flashcards & Quiz Arena",
-      category: "Navigation",
-      icon: <BookOpen className="w-4 h-4 text-purple-400" />,
-      action: () => onNavigateTab("flashcards"),
-    },
-    {
       id: "nav-gpa",
       title: "Calculate GPA & Final Exam Target Score",
       category: "Navigation",

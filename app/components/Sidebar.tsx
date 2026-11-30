@@ -91,7 +91,6 @@ export default function Sidebar({
           { key: "dashboard", label: "Dashboard", icon: () => <LayoutDashboard className="w-[18px] h-[18px]" strokeWidth={1.8} /> },
           { key: "tasks", label: "Tasks & Homework", icon: () => <CheckSquare className="w-[18px] h-[18px]" strokeWidth={1.8} />, badge: "task", badgeColor: "amber" },
           { key: "pomodoro", label: "Focus Lab", icon: () => <Timer className="w-[18px] h-[18px]" strokeWidth={1.8} /> },
-          { key: "flashcards", label: "Study & Quiz", icon: () => <BookOpen className="w-[18px] h-[18px]" strokeWidth={1.8} /> },
           { key: "gpa", label: "GPA Analytics", icon: () => <Calculator className="w-[18px] h-[18px]" strokeWidth={1.8} /> },
           { key: "stem", label: "STEM Toolkit", icon: () => <Compass className="w-[18px] h-[18px]" strokeWidth={1.8} /> },
         ],
