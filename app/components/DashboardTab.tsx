@@ -147,7 +147,7 @@ export default function DashboardTab({
       </div>
 
       {/* ── KPI Stat Cards ──────────────────────────── */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4" style={{ gap: 'var(--card-gap)' }}>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 mx-auto justify-center" style={{ gap: 'var(--card-gap)' }}>
         {
           [
             {
@@ -178,14 +178,7 @@ export default function DashboardTab({
               progress: studyProgress,
               barCls: "from-cyan-500 to-sky-400",
             },
-            {
-              label: "Next Class",
-              value: "AP Calc BC",
-              sub: "Period 1 · Room 304",
-              icon: <Calendar className="w-4 h-4" />, // no trailing backslash
-              iconCls: "text-purple-400 bg-purple-500/10 border-purple-500/20",
-              tab: "schedule" as TabKey,
-            },
+
           ].map((card) => (
             <div
               key={card.label}
@@ -329,33 +322,6 @@ export default function DashboardTab({
             </blockquote>
             <p className="text-right text-scale-xs font-semibold text-indigo-400">— {currentQuote.author}</p>
           </div>
-        </div>
-      </div>
-
-      {/* ── Quick Access Cards ────────────────────────── */}
-      <div className="min-w-0" >
-        <div className="flex items-center gap-2 mb-4">
-          <Zap className="w-4 h-4 text-indigo-400" />
-          <p className="text-2xs font-bold tracking-[0.12em] uppercase text-zinc-500">Quick Access</p>
-        </div>
-        <div className="grid grid-cols-2 sm:grid-cols-4" style={{ gap: 'var(--card-gap)' }}>
-          {[
-            { label: "GPA Analytics", icon: <TrendingUp className="w-5 h-5" />, tab: "gpa" as TabKey, color: "emerald", iconBg: "bg-emerald-500/10 border-emerald-500/20 text-emerald-400", hoverBorder: "hover:border-emerald-500/35", hoverBg: "hover:bg-emerald-500/5" },
-            { label: "STEM Toolkit", icon: <Compass className="w-5 h-5" />, tab: "stem" as TabKey, color: "cyan", iconBg: "bg-cyan-500/10 border-cyan-500/20 text-cyan-400", hoverBorder: "hover:border-cyan-500/35", hoverBg: "hover:bg-cyan-500/5" },
-            { label: "Scratchpad", icon: <Sparkles className="w-5 h-5" />, tab: "notes" as TabKey, color: "purple", iconBg: "bg-purple-500/10 border-purple-500/20 text-purple-400", hoverBorder: "hover:border-purple-500/35", hoverBg: "hover:bg-purple-500/5" },
-          ].map((q) => (
-            <button
-              id={`quick-access-${q.tab}`}
-              key={q.label}
-              onClick={() => go(q.tab)}
-              className={`glass-panel flex flex-col items-center gap-3.5 p-6 text-center cursor-pointer transition-all hover:scale-[1.02] active:scale-[0.98] ${q.hoverBorder} ${q.hoverBg} group rounded-2xl`}
-            >
-              <div className={`w-12 h-12 rounded-2xl flex items-center justify-center border transition-transform group-hover:scale-110 group-hover:rotate-3 ${q.iconBg}`}>
-                {q.icon}
-              </div>
-              <span className="text-scale-xs font-semibold text-zinc-300 group-hover:text-white transition-colors">{q.label}</span>
-            </button>
-          ))}
         </div>
       </div>
 
