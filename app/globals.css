@@ -1207,3 +1207,9 @@ h6 * {
     display: none !important;
   }
 }
+
+/* Added 3px margin to whole page */
+html,
+body {
+  margin: 3px;
+}

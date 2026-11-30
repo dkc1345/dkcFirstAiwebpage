@@ -194,7 +194,7 @@ export default function HeaderTopbar({
       {user ? (
         <button
           onClick={() => { sound.playClick(); onOpenAuth(); }}
-          className="status-online shrink-0 w-8 h-8 rounded-full overflow-hidden ring-2 ring-indigo-500/40 hover:ring-indigo-500/80 transition-all cursor-pointer focus:outline-none"
+          className="status-online shrink-0 w-8 h-8 rounded-full overflow-hidden ring-2 ring-indigo-500/40 hover:ring-indigo-500/80 transition-all cursor-pointer focus:outline-none" style={{margin:"3px"}}
           title={`Signed in as ${user.name} (${user.email}). Click to switch or manage account.`}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
