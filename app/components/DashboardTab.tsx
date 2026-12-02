@@ -119,29 +119,6 @@ export default function DashboardTab({
               </div>
             </div>
 
-            {/* Right: Mini stats summary card */}
-            <div className="flex sm:flex-col gap-4 sm:gap-3.5 items-center justify-center shrink-0 p-5 sm:p-6 rounded-2xl bg-white/[0.03] border border-white/[0.06] min-w-[150px] text-center">
-              {/* Streak */}
-              <div className="w-full flex flex-col items-center text-center">
-                <p className="text-2xs font-bold uppercase tracking-widest text-zinc-500 mb-1">Study Streak</p>
-                <div className="flex items-center gap-1.5 justify-center">
-                  <Flame className="w-4 h-4 text-amber-400" />
-                  <span className="text-2xl font-black text-white">7</span>
-                  <span className="text-scale-xs text-zinc-400 ml-0.5">days</span>
-                </div>
-              </div>
-              {/* Daily progress */}
-              <div className="w-full flex flex-col items-center text-center">
-                <p className="text-2xs font-bold uppercase tracking-widest text-zinc-500 mb-1.5">Today&apos;s Goal</p>
-                <div className="w-32 h-2 rounded-full bg-white/[0.08] overflow-hidden p-0.5 border border-white/5 mx-auto">
-                  <div
-                    className="h-full rounded-full progress-bar-gradient transition-all duration-1000"
-                    style={{ width: `${studyProgress}%` }}
-                  />
-                </div>
-                <p className="text-2xs text-zinc-400 mt-1 text-center">{todayFocusMinutes}/90 min</p>
-              </div>
-            </div>
           </div>
         </div>
       </div>
