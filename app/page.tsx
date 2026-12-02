@@ -223,6 +223,7 @@ export default function Home() {
     setCourses([]);
     setTodayFocusMinutes(0);
     pushNotif("info", "Signed out", "You have been signed out. Account workspace cleared.", "—");
+    setIsAuthOpen(true);
   };
 
   const handleAddTask = (newTask: Omit<Task, "id">) => {
@@ -523,6 +524,8 @@ export default function Home() {
         isOpen={isAuthOpen}
         onClose={() => setIsAuthOpen(false)}
         onLoginSuccess={handleLoginSuccess}
+        currentUser={user}
+        onSignOut={handleSignOut}
       />
     </div>
   );

@@ -33,6 +33,8 @@ interface AuthModalProps {
   isOpen: boolean;
   onClose: () => void;
   onLoginSuccess: (user: UserProfile) => void;
+  currentUser?: UserProfile | null;
+  onSignOut?: () => void;
 }
 
 const AVATAR_OPTIONS = [
@@ -43,7 +45,7 @@ const AVATAR_OPTIONS = [
   { label: "Student 4", url: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&auto=format&fit=crop&q=80" },
 ];
 
-export default function AuthModal({ isOpen, onClose, onLoginSuccess }: AuthModalProps) {
+export default function AuthModal({ isOpen, onClose, onLoginSuccess, currentUser, onSignOut }: AuthModalProps) {
   const [authMode, setAuthMode] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -57,6 +59,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }: AuthModal
   const [successMsg, setSuccessMsg] = useState("");
   const [registeredAccounts, setRegisteredAccounts] = useState<SavedAccount[]>([]);
   const [showAccountList, setShowAccountList] = useState(false);
+  const [signInStep, setSignInStep] = useState<"email" | "password">("email");
 
   useEffect(() => {
     if (isOpen) {
@@ -65,10 +68,72 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }: AuthModal
       setErrorMsg("");
       setSuccessMsg("");
       setShowAccountList(false);
+      setSignInStep("email");
     }
   }, [isOpen]);
 
   if (!isOpen) return null;
+
+  if (currentUser) {
+    return (
+      <div
+        className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto animate-fadeIn"
+        style={{ backgroundColor: "rgba(0, 0, 0, 0.65)" }}
+        onClick={onClose}
+      >
+        <div
+          className="relative z-10 w-full max-w-sm rounded-3xl p-6 text-center"
+          style={{
+            backgroundColor: "var(--bg-card)",
+            border: "1px solid var(--border)",
+            boxShadow: "0 25px 60px -15px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--border)",
+          }}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <button
+            type="button"
+            onClick={onClose}
+            className="absolute top-4 right-4 p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-white/[0.08] transition-colors cursor-pointer"
+            aria-label="Close account modal"
+          >
+            <X className="w-4 h-4" />
+          </button>
+
+          <div className="flex flex-col items-center mt-2">
+            <div className="w-16 h-16 rounded-full overflow-hidden ring-2 ring-indigo-500/40 mb-3">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={currentUser.avatar || "/scholar_avatar.jpg"} alt={currentUser.name} className="w-full h-full object-cover" />
+            </div>
+            <h2 className="text-lg font-bold" style={{ color: "var(--text)" }}>
+              {currentUser.name}
+            </h2>
+            <p className="text-xs mt-0.5" style={{ color: "var(--text-muted)" }}>
+              {currentUser.email}
+            </p>
+            <span
+              className="mt-2 px-2.5 py-0.5 rounded-full text-[11px] font-medium"
+              style={{ backgroundColor: "var(--bg-input)", color: "var(--accent)", border: "1px solid var(--border)" }}
+            >
+              {currentUser.role}
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              sound.playClick();
+              setSignInStep("email");
+              onSignOut?.();
+            }}
+            className="mt-6 w-full py-2.5 rounded-xl font-bold text-[13px] tracking-wider uppercase transition-all duration-200 hover:brightness-110 active:scale-[0.99] cursor-pointer shadow-md"
+            style={{ backgroundColor: "var(--accent)", color: "#ffffff" }}
+          >
+            Sign Out
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   const handleEmailAuth = (e: React.FormEvent) => {
     e.preventDefault();
@@ -78,14 +143,30 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }: AuthModal
     const cleanEmail = email.trim().toLowerCase();
     const cleanPassword = password.trim();
 
-    if (!cleanEmail || !cleanPassword) {
-      setErrorMsg("Please enter both email and password.");
+    if (!cleanEmail) {
+      setErrorMsg("Please enter your email address.");
       return;
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(cleanEmail)) {
       setErrorMsg("Please enter a valid email address.");
+      return;
+    }
+
+    if (authMode === "signin" && signInStep === "email") {
+      const found = findAccountByEmail(cleanEmail);
+      if (!found) {
+        setErrorMsg("Account not found. Create an account or check your email.");
+        return;
+      }
+      sound.playClick();
+      setSignInStep("password");
+      return;
+    }
+
+    if (!cleanPassword) {
+      setErrorMsg("Please enter your password.");
       return;
     }
 
@@ -190,6 +271,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }: AuthModal
       setPassword("");
     }
     setAuthMode("signin");
+    setSignInStep("password");
     setErrorMsg("");
     setShowAccountList(false);
   };
@@ -378,48 +460,81 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }: AuthModal
           )}
 
           <form onSubmit={handleEmailAuth} className="space-y-3">
-            <input
-              type="email"
-              required
-              placeholder="Email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full rounded-xl text-[13px] focus:outline-none focus:border-[var(--border-focus)] transition-all placeholder:text-[var(--text-muted)] placeholder:opacity-60"
-              style={{ backgroundColor: "var(--bg-input)", border: "1px solid var(--border)", color: "var(--text)", padding: "11px 14px" }}
-            />
-            <div className="relative">
-              <input
-                type={showPassword ? "text" : "password"}
-                required
-                placeholder="Password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full rounded-xl text-[13px] focus:outline-none focus:border-[var(--border-focus)] transition-all placeholder:text-[var(--text-muted)] placeholder:opacity-60"
-                style={{ backgroundColor: "var(--bg-input)", border: "1px solid var(--border)", color: "var(--text)", padding: "11px 40px 11px 14px" }}
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer hover:text-white transition-colors"
-                style={{ color: "var(--text-subtle)" }}
-                aria-label="Toggle password visibility"
-              >
-                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-              </button>
-            </div>
-            <div className="text-right -mt-0.5">
-              <span className="text-[11px] font-medium cursor-pointer hover:underline" style={{ color: "var(--accent)" }}>
-                Forgot your password?
-              </span>
-            </div>
-            <button
-              type="submit"
-              disabled={isLoading}
-              className="w-full py-3 rounded-xl font-bold text-[13px] tracking-wider uppercase transition-all duration-200 hover:brightness-110 active:scale-[0.99] cursor-pointer disabled:opacity-60 shadow-md"
-              style={{ backgroundColor: "var(--accent)", color: "#ffffff" }}
-            >
-              {isLoading ? "Signing in…" : "Sign In"}
-            </button>
+            {signInStep === "email" ? (
+              <>
+                <input
+                  type="email"
+                  required
+                  placeholder="Email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="w-full rounded-xl text-[13px] focus:outline-none focus:border-[var(--border-focus)] transition-all placeholder:text-[var(--text-muted)] placeholder:opacity-60"
+                  style={{ backgroundColor: "var(--bg-input)", border: "1px solid var(--border)", color: "var(--text)", padding: "11px 14px" }}
+                />
+                <button
+                  type="submit"
+                  disabled={isLoading}
+                  className="w-full py-3 rounded-xl font-bold text-[13px] tracking-wider uppercase transition-all duration-200 hover:brightness-110 active:scale-[0.99] cursor-pointer disabled:opacity-60 shadow-md"
+                  style={{ backgroundColor: "var(--accent)", color: "#ffffff" }}
+                >
+                  Next
+                </button>
+              </>
+            ) : (
+              <>
+                <div
+                  className="w-full rounded-xl text-[12px] flex items-center justify-between gap-2"
+                  style={{ backgroundColor: "var(--bg-input)", border: "1px solid var(--border)", color: "var(--text)", padding: "9px 14px" }}
+                >
+                  <span className="truncate font-medium">{email}</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      sound.playClick();
+                      setSignInStep("email");
+                      setErrorMsg("");
+                    }}
+                    className="text-[11px] font-semibold shrink-0 cursor-pointer hover:underline"
+                    style={{ color: "var(--accent)" }}
+                  >
+                    Change
+                  </button>
+                </div>
+                <div className="relative">
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    required
+                    placeholder="Password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="w-full rounded-xl text-[13px] focus:outline-none focus:border-[var(--border-focus)] transition-all placeholder:text-[var(--text-muted)] placeholder:opacity-60"
+                    style={{ backgroundColor: "var(--bg-input)", border: "1px solid var(--border)", color: "var(--text)", padding: "11px 40px 11px 14px" }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer hover:text-white transition-colors"
+                    style={{ color: "var(--text-subtle)" }}
+                    aria-label="Toggle password visibility"
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+                <div className="text-right -mt-0.5">
+                  <span className="text-[11px] font-medium cursor-pointer hover:underline" style={{ color: "var(--accent)" }}>
+                    Forgot your password?
+                  </span>
+                </div>
+                <button
+                  type="submit"
+                  disabled={isLoading}
+                  className="w-full py-3 rounded-xl font-bold text-[13px] tracking-wider uppercase transition-all duration-200 hover:brightness-110 active:scale-[0.99] cursor-pointer disabled:opacity-60 shadow-md"
+                  style={{ backgroundColor: "var(--accent)", color: "#ffffff" }}
+                >
+                  {isLoading ? "Signing in…" : "Sign In"}
+                </button>
+              </>
+            )}
           </form>
         </div>
 
