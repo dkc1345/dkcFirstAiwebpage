@@ -309,6 +309,20 @@ export default function Home() {
   const weightedGpa = totalCredits > 0 ? (totalWeightedPoints / totalCredits).toFixed(2) : "4.00";
   const pendingTasksCount = tasks.filter((t) => !t.completed).length;
 
+  if (isLoaded && !user) {
+    return (
+      <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
+        <AuthModal
+          isOpen={true}
+          onClose={() => {}}
+          onLoginSuccess={handleLoginSuccess}
+          currentUser={null}
+          onSignOut={handleSignOut}
+        />
+      </div>
+    );
+  }
+
   return (
     <div
       className={`flex min-h-screen bg-[var(--bg)] text-[var(--text)] transition-colors duration-300 ${showGridPattern ? "bg-grid-pattern" : ""

@@ -346,9 +346,10 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess, currentUser
 
         {/* ── SIGN IN FORM (permanently left half) ── */}
         <div
-          className="absolute inset-y-0 left-0 flex flex-col justify-center px-8 sm:px-10 py-8 overflow-y-auto"
+          className="absolute inset-y-0 left-0 flex flex-col justify-center overflow-y-auto"
           style={{
             width: "50%",
+            padding: "32px 36px",
             opacity: authMode === "signin" ? 1 : 0,
             transform: authMode === "signin" ? "translateX(0)" : "translateX(-28px)",
             transition: "opacity 0.35s ease, transform 0.35s ease",
@@ -418,7 +419,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess, currentUser
 
           {/* Saved accounts */}
           {registeredAccounts.length > 0 && (
-            <div className="mb-3">
+            <div style={{ marginBottom: "12px" }}>
               <button
                 type="button"
                 onClick={() => setShowAccountList(!showAccountList)}
@@ -459,7 +460,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess, currentUser
             </div>
           )}
 
-          <form onSubmit={handleEmailAuth} className="space-y-3">
+          <form onSubmit={handleEmailAuth} style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
             {signInStep === "email" ? (
               <>
                 <input
@@ -540,9 +541,10 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess, currentUser
 
         {/* ── SIGN UP FORM (permanently right half) ── */}
         <div
-          className="absolute inset-y-0 right-0 flex flex-col justify-center px-8 sm:px-10 py-8 overflow-y-auto"
+          className="absolute inset-y-0 right-0 flex flex-col justify-center overflow-y-auto"
           style={{
             width: "50%",
+            padding: "32px 36px",
             opacity: authMode === "signup" ? 1 : 0,
             transform: authMode === "signup" ? "translateX(0)" : "translateX(28px)",
             transition: "opacity 0.35s ease, transform 0.35s ease",
@@ -573,7 +575,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess, currentUser
             </div>
           )}
 
-          <form onSubmit={handleEmailAuth} className="space-y-2.5">
+          <form onSubmit={handleEmailAuth} style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
             <input
               type="text"
               required
@@ -688,15 +690,6 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess, currentUser
             textAlign: "center",
           }}
         >
-          {/* Close button */}
-          <button
-            onClick={() => { sound.playClick(); onClose(); }}
-            className="absolute top-4 right-4 p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white/90 hover:text-white transition-all cursor-pointer"
-            aria-label="Close modal"
-          >
-            <X className="w-4 h-4" />
-          </button>
-
           {/* Decorative geometric background rings */}
           <div style={{
             position: "absolute", width: "320px", height: "320px", borderRadius: "50%",
