@@ -193,14 +193,15 @@ export default function HeaderTopbar({
 
       {/* ── Avatar / Account Switcher ─── */}
       {user ? (
-        <div
-          className="status-online shrink-0 w-10 h-10 p-0 rounded-full ring-2 ring-indigo-500/40 transition-all" style={{ margin: "3px" }}
-          title={`Signed in as ${user.name} (${user.email})`}
+        <button
+          onClick={() => { sound.playClick(); onOpenAuth(); }}
+          className="status-online shrink-0 w-10 h-10 p-0 rounded-full ring-2 ring-indigo-500/40 hover:ring-indigo-500/80 transition-all cursor-pointer focus:outline-none" style={{ margin: "3px" }}
+          title={`Signed in as ${user.name} (${user.email}). Click to switch or manage account.`}
         >
           <div className="relative w-full h-full rounded-full overflow-hidden">
             <Image src={user.avatar || "/scholar_avatar.jpg"} alt="Avatar" width={40} height={40} unoptimized className="block w-full h-full object-cover" />
           </div>
-        </div>
+        </button>
       ) : (
         <button
           onClick={() => { sound.playClick(); onOpenAuth(); }}

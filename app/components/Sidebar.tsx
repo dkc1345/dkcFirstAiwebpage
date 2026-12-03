@@ -273,35 +273,7 @@ export default function Sidebar({
 
       {/* Profile Card */}
       <div className="p-3 border-t border-[var(--border)] shrink-0">
-        {user ? (
-          <div
-            onClick={() => {
-              onOpenAuth();
-              sound.playClick();
-            }}
-            className={`
-              flex items-center ${collapsed ? "justify-center p-1.5" : "gap-3 p-2.5"}
-              rounded-xl bg-[var(--bg-input)] border border-[var(--border)] hover:border-indigo-500/30
-              hover:bg-black/[0.02] dark:hover:bg-white/[0.04] transition-all cursor-pointer group relative overflow-hidden
-            `}
-            title={`Account: ${user.name}`}
-          >
-            <div className="relative shrink-0 w-8 h-8 rounded-full overflow-hidden ring-2 ring-indigo-500/30 group-hover:ring-indigo-500/60 transition-all">
-              <Image src={user.avatar || "/scholar_avatar.jpg"} alt="Avatar" width={32} height={32} unoptimized className="w-full h-full object-cover" />
-            </div>
-            {!collapsed && (
-              <>
-                <div className="min-w-0 flex-1">
-                  <p className="text-scale-sm font-bold text-[var(--text)] truncate leading-tight">{user.name}</p>
-                  <p className="text-2xs text-[var(--text-subtle)] truncate mt-0.5">{user.email}</p>
-                </div>
-                <div className="w-6 h-6 rounded-full flex items-center justify-center border border-[var(--border)] bg-[var(--bg-card)] group-hover:border-indigo-400 text-[var(--text-muted)] group-hover:text-indigo-400 transition-colors shrink-0">
-                  <ChevronRight className="w-3 h-3" />
-                </div>
-              </>
-            )}
-          </div>
-        ) : (
+        {!user && (
           <button
             onClick={() => {
               onOpenAuth();
