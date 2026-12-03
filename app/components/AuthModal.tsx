@@ -60,6 +60,9 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess, currentUser
   const [registeredAccounts, setRegisteredAccounts] = useState<SavedAccount[]>([]);
   const [showAccountList, setShowAccountList] = useState(false);
   const [signInStep, setSignInStep] = useState<"email" | "password">("email");
+  const [showForgotPassword, setShowForgotPassword] = useState(false);
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmNewPassword, setConfirmNewPassword] = useState("");
 
   useEffect(() => {
     if (isOpen) {
@@ -69,6 +72,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess, currentUser
       setSuccessMsg("");
       setShowAccountList(false);
       setSignInStep("email");
+      setShowForgotPassword(false);
     }
   }, [isOpen]);
 
@@ -82,8 +86,9 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess, currentUser
         onClick={onClose}
       >
         <div
-          className="relative z-10 w-full max-w-sm rounded-3xl p-6 text-center"
+          className="relative z-10 w-full max-w-sm rounded-3xl text-center"
           style={{
+            padding: "28px 24px",
             backgroundColor: "var(--bg-card)",
             border: "1px solid var(--border)",
             boxShadow: "0 25px 60px -15px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--border)",
@@ -111,8 +116,8 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess, currentUser
               {currentUser.email}
             </p>
             <span
-              className="mt-2 px-2.5 py-0.5 rounded-full text-[11px] font-medium"
-              style={{ backgroundColor: "var(--bg-input)", color: "var(--accent)", border: "1px solid var(--border)" }}
+              className="rounded-full text-[11px] font-medium"
+              style={{ marginTop: "8px", padding: "4px 12px", backgroundColor: "var(--bg-input)", color: "var(--accent)", border: "1px solid var(--border)" }}
             >
               {currentUser.role}
             </span>
@@ -125,8 +130,8 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess, currentUser
               setSignInStep("email");
               onSignOut?.();
             }}
-            className="mt-6 w-full py-2.5 rounded-xl font-bold text-[13px] tracking-wider uppercase transition-all duration-200 hover:brightness-110 active:scale-[0.99] cursor-pointer shadow-md"
-            style={{ backgroundColor: "var(--accent)", color: "#ffffff" }}
+            className="w-full py-2.5 rounded-xl font-bold text-[13px] tracking-wider uppercase transition-all duration-200 hover:brightness-110 active:scale-[0.99] cursor-pointer shadow-md"
+            style={{ marginTop: "20px", backgroundColor: "var(--accent)", color: "#ffffff" }}
           >
             Sign Out
           </button>
@@ -260,6 +265,44 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess, currentUser
         onLoginSuccess(userProfile);
       }, 550);
     }
+  };
+
+  const handleResetPassword = (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMsg("");
+    setSuccessMsg("");
+
+    const cleanEmail = email.trim().toLowerCase();
+    const cleanNewPass = newPassword.trim();
+
+    if (!cleanEmail) {
+      setErrorMsg("Please enter your email address.");
+      return;
+    }
+    if (cleanNewPass.length < 6) {
+      setErrorMsg("New password must be at least 6 characters.");
+      return;
+    }
+    if (cleanNewPass !== confirmNewPassword.trim()) {
+      setErrorMsg("Passwords do not match.");
+      return;
+    }
+
+    const found = findAccountByEmail(cleanEmail);
+    if (!found) {
+      setErrorMsg("Account not found. Check your email.");
+      return;
+    }
+
+    found.passwordHash = encodePassword(cleanNewPass);
+    saveStoredAccount(found);
+    setRegisteredAccounts(getStoredAccounts());
+    setPassword(cleanNewPass);
+    setNewPassword("");
+    setConfirmNewPassword("");
+    sound.playSuccess();
+    setSuccessMsg("Password updated! You can now sign in.");
+    setShowForgotPassword(false);
   };
 
   const handleSelectSavedAccount = (acc: SavedAccount) => {
@@ -460,7 +503,68 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess, currentUser
             </div>
           )}
 
-          <form onSubmit={handleEmailAuth} style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+          {showForgotPassword ? (
+            <form onSubmit={handleResetPassword} style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+              <input
+                type="email"
+                required
+                placeholder="Email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full rounded-xl text-[13px] focus:outline-none focus:border-[var(--border-focus)] transition-all placeholder:text-[var(--text-muted)] placeholder:opacity-60"
+                style={{ backgroundColor: "var(--bg-input)", border: "1px solid var(--border)", color: "var(--text)", padding: "11px 14px" }}
+              />
+              <div className="relative">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  required
+                  placeholder="New Password"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  className="w-full rounded-xl text-[13px] focus:outline-none focus:border-[var(--border-focus)] transition-all placeholder:text-[var(--text-muted)] placeholder:opacity-60"
+                  style={{ backgroundColor: "var(--bg-input)", border: "1px solid var(--border)", color: "var(--text)", padding: "11px 40px 11px 14px" }}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer hover:text-white transition-colors"
+                  style={{ color: "var(--text-subtle)" }}
+                  aria-label="Toggle password visibility"
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+              <input
+                type={showPassword ? "text" : "password"}
+                required
+                placeholder="Confirm New Password"
+                value={confirmNewPassword}
+                onChange={(e) => setConfirmNewPassword(e.target.value)}
+                className="w-full rounded-xl text-[13px] focus:outline-none focus:border-[var(--border-focus)] transition-all placeholder:text-[var(--text-muted)] placeholder:opacity-60"
+                style={{ backgroundColor: "var(--bg-input)", border: "1px solid var(--border)", color: "var(--text)", padding: "11px 14px" }}
+              />
+              <button
+                type="submit"
+                className="w-full py-3 rounded-xl font-bold text-[13px] tracking-wider uppercase transition-all duration-200 hover:brightness-110 active:scale-[0.99] cursor-pointer shadow-md"
+                style={{ backgroundColor: "var(--accent)", color: "#ffffff" }}
+              >
+                Reset Password
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  sound.playClick();
+                  setShowForgotPassword(false);
+                  setErrorMsg("");
+                }}
+                className="text-[11px] font-medium cursor-pointer hover:underline text-center"
+                style={{ color: "var(--accent)" }}
+              >
+                Back to Sign In
+              </button>
+            </form>
+          ) : (
+            <form onSubmit={handleEmailAuth} style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
             {signInStep === "email" ? (
               <>
                 <input
@@ -522,9 +626,21 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess, currentUser
                   </button>
                 </div>
                 <div className="text-right -mt-0.5">
-                  <span className="text-[11px] font-medium cursor-pointer hover:underline" style={{ color: "var(--accent)" }}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      sound.playClick();
+                      setErrorMsg("");
+                      setSuccessMsg("");
+                      setNewPassword("");
+                      setConfirmNewPassword("");
+                      setShowForgotPassword(true);
+                    }}
+                    className="text-[11px] font-medium cursor-pointer hover:underline"
+                    style={{ color: "var(--accent)" }}
+                  >
                     Forgot your password?
-                  </span>
+                  </button>
                 </div>
                 <button
                   type="submit"
@@ -537,6 +653,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess, currentUser
               </>
             )}
           </form>
+          )}
         </div>
 
         {/* ── SIGN UP FORM (permanently right half) ── */}

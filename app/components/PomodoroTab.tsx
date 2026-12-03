@@ -44,6 +44,46 @@ const DEFAULT_STANDARD_DURATIONS = {
   unlimited: 60,
 };
 
+const DB_NAME = "ScholarSyncAudioDB";
+const STORE_NAME = "tracks";
+
+function openAudioDB(): Promise<IDBDatabase> {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = () => {
+      if (!req.result.objectStoreNames.contains(STORE_NAME)) {
+        req.result.createObjectStore(STORE_NAME, { keyPath: "id" });
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function saveTracksToDB(tracks: { id: string; name: string; url: string }[]) {
+  try {
+    const db = await openAudioDB();
+    const tx = db.transaction(STORE_NAME, "readwrite");
+    const store = tx.objectStore(STORE_NAME);
+    store.clear();
+    tracks.forEach((t) => store.put(t));
+  } catch { }
+}
+
+async function loadTracksFromDB(): Promise<{ id: string; name: string; url: string }[]> {
+  try {
+    const db = await openAudioDB();
+    return await new Promise((resolve) => {
+      const tx = db.transaction(STORE_NAME, "readonly");
+      const req = tx.objectStore(STORE_NAME).getAll();
+      req.onsuccess = () => resolve(req.result || []);
+      req.onerror = () => resolve([]);
+    });
+  } catch {
+    return [];
+  }
+}
+
 export default function PomodoroTab({
   todayFocusMinutes,
   onAddFocusMinutes,
@@ -91,9 +131,29 @@ export default function PomodoroTab({
   };
 
   // Ambient sound generator state
-  const [ambientType, setAmbientType] = useState<"rain" | "binaural" | "whitenoise">("rain");
+  const [ambientType, setAmbientType] = useState<"rain" | "binaural" | "whitenoise" | "custom">("rain");
   const [isAmbientPlaying, setIsAmbientPlaying] = useState(false);
   const [ambientVolume, setAmbientVolume] = useState(0.3);
+  const [customTracks, setCustomTracks] = useState<{ id: string; name: string; url: string }[]>([]);
+  const [selectedTrackId, setSelectedTrackId] = useState<string | null>(null);
+  const [isShuffle, setIsShuffle] = useState(false);
+  const [trackTime, setTrackTime] = useState(0);
+  const [trackDuration, setTrackDuration] = useState(0);
+  const customAudioRef = useRef<HTMLAudioElement | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    loadTracksFromDB().then((dbTracks) => {
+      if (dbTracks.length > 0) {
+        setCustomTracks(dbTracks);
+      } else {
+        try {
+          const saved = localStorage.getItem("scholarsync_custom_tracks");
+          if (saved) setCustomTracks(JSON.parse(saved));
+        } catch { }
+      }
+    });
+  }, []);
 
   const timerRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -168,7 +228,7 @@ export default function PomodoroTab({
     // Store a simple flag – string "true"/"false" for easy reading
     try {
       localStorage.setItem('pomodoroRunning', isRunning ? 'true' : 'false');
-    } catch {}
+    } catch { }
   }, [isRunning]);
   useEffect(() => {
     if (isRunning) {
@@ -387,31 +447,126 @@ export default function PomodoroTab({
     handleSelectPreset(mins);
   };
 
+  const playCustomTrack = (url: string, vol: number, shuffleMode = isShuffle) => {
+    sound.stopAmbient();
+    if (!customAudioRef.current) {
+      customAudioRef.current = new Audio();
+    }
+    customAudioRef.current.loop = !shuffleMode || customTracks.length <= 1;
+    customAudioRef.current.onloadedmetadata = () => {
+      setTrackDuration(customAudioRef.current?.duration || 0);
+    };
+    customAudioRef.current.ontimeupdate = () => {
+      setTrackTime(customAudioRef.current?.currentTime || 0);
+    };
+    customAudioRef.current.onended = () => {
+      if (shuffleMode && customTracks.length > 1) {
+        const others = customTracks.filter((t) => t.url !== customAudioRef.current?.src);
+        const next = others[Math.floor(Math.random() * others.length)] || customTracks[0];
+        setSelectedTrackId(next.id);
+        playCustomTrack(next.url, ambientVolume, true);
+      }
+    };
+    if (customAudioRef.current.src !== url) {
+      customAudioRef.current.src = url;
+    }
+    customAudioRef.current.volume = vol;
+    customAudioRef.current.play().catch(() => { });
+  };
+
   // Ambient sound handlers
   const toggleAmbientSound = () => {
     if (isAmbientPlaying) {
       sound.stopAmbient();
+      customAudioRef.current?.pause();
       setIsAmbientPlaying(false);
       onNotify?.("info", "Ambient Sound Stopped", "Soundscape paused. Click \"Start Sound\" to resume focus audio.", "■");
     } else {
-      sound.startAmbient(ambientType, ambientVolume);
-      setIsAmbientPlaying(true);
-      const soundName = ambientType === "rain" ? "Rainfall" : ambientType === "binaural" ? "Alpha 432Hz Binaural" : "White Noise";
-      onNotify?.("info", `Ambient Sound On — ${soundName}`, `${soundName} is now playing at ${Math.round(ambientVolume * 100)}% volume to boost your focus flow.`, "▶");
+      if (ambientType === "custom") {
+        const track = customTracks.find((t) => t.id === selectedTrackId) || customTracks[0];
+        if (!track) {
+          fileInputRef.current?.click();
+          return;
+        }
+        setSelectedTrackId(track.id);
+        playCustomTrack(track.url, ambientVolume);
+        setIsAmbientPlaying(true);
+        onNotify?.("info", `Ambient Sound On — ${track.name}`, `${track.name} is now playing at ${Math.round(ambientVolume * 100)}% volume.`, "▶");
+      } else {
+        customAudioRef.current?.pause();
+        sound.startAmbient(ambientType, ambientVolume);
+        setIsAmbientPlaying(true);
+        const soundName = ambientType === "rain" ? "Rainfall" : ambientType === "binaural" ? "Alpha 432Hz Binaural" : "White Noise";
+        onNotify?.("info", `Ambient Sound On — ${soundName}`, `${soundName} is now playing at ${Math.round(ambientVolume * 100)}% volume to boost your focus flow.`, "▶");
+      }
     }
   };
 
-  const handleAmbientChange = (type: "rain" | "binaural" | "whitenoise") => {
+  const handleAmbientChange = (type: "rain" | "binaural" | "whitenoise" | "custom") => {
     setAmbientType(type);
     if (isAmbientPlaying) {
-      sound.startAmbient(type, ambientVolume);
+      if (type === "custom") {
+        const track = customTracks.find((t) => t.id === selectedTrackId) || customTracks[0];
+        if (track) {
+          setSelectedTrackId(track.id);
+          playCustomTrack(track.url, ambientVolume);
+        }
+      } else {
+        customAudioRef.current?.pause();
+        sound.startAmbient(type, ambientVolume);
+      }
     }
   };
 
   const handleVolumeChange = (vol: number) => {
     setAmbientVolume(vol);
     if (isAmbientPlaying) {
-      sound.startAmbient(ambientType, vol);
+      if (ambientType === "custom") {
+        if (customAudioRef.current) customAudioRef.current.volume = vol;
+      } else {
+        sound.startAmbient(ambientType, vol);
+      }
+    }
+  };
+
+  const handleUploadSong = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const url = reader.result as string;
+      const newTrack = {
+        id: `track-${Date.now()}`,
+        name: file.name.replace(/\.[^/.]+$/, ""),
+        url,
+      };
+      const updated = [...customTracks, newTrack];
+      setCustomTracks(updated);
+      saveTracksToDB(updated);
+      try {
+        localStorage.setItem("scholarsync_custom_tracks", JSON.stringify(updated));
+      } catch { }
+      setAmbientType("custom");
+      setSelectedTrackId(newTrack.id);
+      onNotify?.("info", `Added "${newTrack.name}"`, "Custom song saved to your presets.", "♪");
+    };
+    reader.readAsDataURL(file);
+    e.target.value = "";
+  };
+
+  const handleDeleteTrack = (id: string) => {
+    const updated = customTracks.filter((t) => t.id !== id);
+    setCustomTracks(updated);
+    saveTracksToDB(updated);
+    try {
+      localStorage.setItem("scholarsync_custom_tracks", JSON.stringify(updated));
+    } catch { }
+    if (selectedTrackId === id) {
+      customAudioRef.current?.pause();
+      setSelectedTrackId(updated[0]?.id || null);
+      if (updated.length === 0 && ambientType === "custom") {
+        setIsAmbientPlaying(false);
+      }
     }
   };
 
@@ -862,15 +1017,16 @@ export default function PomodoroTab({
             </p>
 
             {/* Sound options */}
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {[
                 { id: "rain", label: "Rainfall" },
                 { id: "binaural", label: "Alpha 432Hz" },
                 { id: "whitenoise", label: "White Noise" },
+                { id: "custom", label: "Custom Song" },
               ].map((s) => (
                 <button
                   key={s.id}
-                  onClick={() => handleAmbientChange(s.id as "rain" | "binaural" | "whitenoise")}
+                  onClick={() => handleAmbientChange(s.id as "rain" | "binaural" | "whitenoise" | "custom")}
                   className={`p-2.5 rounded-xl text-xs font-semibold text-center border transition-all cursor-pointer ${ambientType === s.id
                     ? "border-[var(--cyan)] bg-[var(--cyan)]/15 text-[var(--cyan)] font-bold"
                     : "bg-[var(--bg-input)] border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--bg-card-hover)]"
@@ -880,6 +1036,125 @@ export default function PomodoroTab({
                 </button>
               ))}
             </div>
+
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="audio/*"
+              onChange={handleUploadSong}
+              className="hidden"
+            />
+
+            {ambientType === "custom" && (
+              <div style={{ display: "flex", flexDirection: "column", gap: "10px", paddingTop: "8px" }}>
+                <div className="flex items-center justify-between flex-wrap" style={{ gap: "8px" }}>
+                  <span className="text-[11px] font-semibold text-[var(--text-muted)]">
+                    Saved Songs ({customTracks.length})
+                  </span>
+                  <div className="flex items-center" style={{ gap: "6px" }}>
+                    {customTracks.length > 0 && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={toggleAmbientSound}
+                          className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ${isAmbientPlaying
+                            ? "bg-[var(--cyan)] text-slate-950 border-[var(--cyan)]"
+                            : "bg-[var(--bg-input)] text-[var(--text-muted)] border-[var(--border)] hover:text-[var(--text)]"
+                            }`}
+                        >
+                          {isAmbientPlaying ? "Pause" : "Play"}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const nextShuffle = !isShuffle;
+                            setIsShuffle(nextShuffle);
+                            if (nextShuffle && customTracks.length > 1) {
+                              const others = customTracks.filter((t) => t.id !== selectedTrackId);
+                              const next = others[Math.floor(Math.random() * others.length)] || customTracks[0];
+                              setSelectedTrackId(next.id);
+                              if (isAmbientPlaying) playCustomTrack(next.url, ambientVolume, true);
+                            } else if (customAudioRef.current) {
+                              customAudioRef.current.loop = true;
+                            }
+                          }}
+                          className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ${isShuffle
+                            ? "bg-[var(--cyan)]/15 text-[var(--cyan)] border-[var(--cyan)]/40"
+                            : "bg-[var(--bg-input)] text-[var(--text-muted)] border-[var(--border)] hover:text-[var(--text)]"
+                            }`}
+                          title="Shuffle songs"
+                        >
+                          Shuffle
+                        </button>
+                      </>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[var(--cyan)]/15 text-[var(--cyan)] border border-[var(--cyan)]/30 hover:bg-[var(--cyan)]/25 transition-all cursor-pointer"
+                    >
+                      + Upload Song
+                    </button>
+                  </div>
+                </div>
+                {customTracks.length > 0 && (
+                  <>
+                    <div style={{ display: "flex", flexDirection: "column", gap: "4px", padding: "6px 0" }}>
+                      <div className="flex items-center justify-between text-[11px] text-[var(--text-muted)] font-mono">
+                        <span>Seek</span>
+                        <span>{formatTime(Math.floor(trackTime))} / {formatTime(Math.floor(trackDuration))}</span>
+                      </div>
+                      <input
+                        type="range"
+                        min={0}
+                        max={trackDuration || 100}
+                        step={0.1}
+                        value={trackTime}
+                        onChange={(e) => {
+                          const t = parseFloat(e.target.value);
+                          setTrackTime(t);
+                          if (customAudioRef.current) {
+                            customAudioRef.current.currentTime = t;
+                          }
+                        }}
+                        className="w-full h-1.5 bg-[var(--bg-input)] rounded-lg appearance-none cursor-pointer accent-[var(--cyan)]"
+                      />
+                    </div>
+                    <div className="max-h-32 overflow-y-auto" style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                      {customTracks.map((track) => (
+                        <div
+                          key={track.id}
+                          style={{ padding: "8px 12px" }}
+                          className={`flex items-center justify-between gap-2 rounded-lg border text-xs transition-all ${selectedTrackId === track.id
+                            ? "border-[var(--cyan)] bg-[var(--cyan)]/10 text-[var(--cyan)] font-semibold"
+                            : "border-[var(--border)] bg-[var(--bg-input)] text-[var(--text-muted)] hover:text-[var(--text)]"
+                            }`}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSelectedTrackId(track.id);
+                              if (isAmbientPlaying) playCustomTrack(track.url, ambientVolume);
+                            }}
+                            className="flex-1 text-left truncate cursor-pointer"
+                          >
+                            {track.name}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteTrack(track.id)}
+                            className="text-[11px] text-rose-400 hover:text-rose-300 cursor-pointer shrink-0"
+                            title="Remove song"
+                          >
+                            ✕
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
 
             {/* Volume control */}
             <div className="space-y-1.5 pt-2">

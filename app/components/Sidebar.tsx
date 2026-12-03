@@ -263,11 +263,6 @@ export default function Sidebar({
             <Settings className="w-[18px] h-[18px] text-[var(--accent)] group-hover:rotate-45 transition-transform duration-300 shrink-0" />
             {!collapsed && <span className="whitespace-nowrap">Settings</span>}
           </div>
-          {!collapsed && (
-            <span className="text-[10px] font-bold text-[var(--accent)] px-1.5 py-0.5 rounded-md bg-indigo-500/10 border border-indigo-500/20 shrink-0">
-              Webpage
-            </span>
-          )}
         </button>
       </div>
 
