@@ -55,7 +55,7 @@ export function getStoredAccounts(): SavedAccount[] {
       return SEED_ACCOUNTS;
     }
     const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed) && parsed.length > 0) {
+    if (Array.isArray(parsed)) {
       return parsed;
     }
     localStorage.setItem(STORAGE_KEY, JSON.stringify(SEED_ACCOUNTS));
@@ -76,6 +76,17 @@ export function saveStoredAccount(newAccount: SavedAccount): void {
   } catch (err) {
     console.error("Error saving account:", err);
   }
+}
+
+export function deleteStoredAccount(id: string): void {
+  if (typeof window === "undefined") return;
+  const all = getStoredAccounts();
+  const target = all.find((a) => a.id === id);
+  if (target) {
+    localStorage.removeItem(getAccountDataKey(target.email));
+  }
+  const accounts = all.filter((a) => a.id !== id);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(accounts));
 }
 
 export function findAccountByEmail(email: string): SavedAccount | undefined {

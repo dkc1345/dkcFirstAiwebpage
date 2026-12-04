@@ -421,6 +421,7 @@ export default function Home() {
               onOpenSettings={() => setIsPomodoroSettingsOpen(true)}
               currentTheme={currentTheme}
               onNotify={pushNotif}
+              userEmail={user?.email}
             />
           </div>
 

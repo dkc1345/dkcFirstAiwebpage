@@ -33,6 +33,7 @@ interface PomodoroTabProps {
   onOpenSettings?: () => void;
   currentTheme?: ThemeId;
   onNotify?: (type: NotificationType, title: string, body: string, emoji: string) => void;
+  userEmail?: string;
 }
 
 type Mode = "focus" | "shortBreak" | "longBreak" | "unlimited";
@@ -47,9 +48,19 @@ const DEFAULT_STANDARD_DURATIONS = {
 const DB_NAME = "ScholarSyncAudioDB";
 const STORE_NAME = "tracks";
 
-function openAudioDB(): Promise<IDBDatabase> {
+function getAudioDBName(email?: string) {
+  const clean = (email || "guest").trim().toLowerCase().replace(/[^a-z0-9]/g, "_");
+  return `ScholarSyncAudioDB_${clean}`;
+}
+
+function getTracksStorageKey(email?: string) {
+  const clean = (email || "guest").trim().toLowerCase();
+  return `scholarsync_custom_tracks_${clean}`;
+}
+
+function openAudioDB(email?: string): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
-    const req = indexedDB.open(DB_NAME, 1);
+    const req = indexedDB.open(getAudioDBName(email), 1);
     req.onupgradeneeded = () => {
       if (!req.result.objectStoreNames.contains(STORE_NAME)) {
         req.result.createObjectStore(STORE_NAME, { keyPath: "id" });
@@ -60,9 +71,9 @@ function openAudioDB(): Promise<IDBDatabase> {
   });
 }
 
-async function saveTracksToDB(tracks: { id: string; name: string; url: string }[]) {
+async function saveTracksToDB(tracks: { id: string; name: string; url: string }[], email?: string) {
   try {
-    const db = await openAudioDB();
+    const db = await openAudioDB(email);
     const tx = db.transaction(STORE_NAME, "readwrite");
     const store = tx.objectStore(STORE_NAME);
     store.clear();
@@ -70,9 +81,9 @@ async function saveTracksToDB(tracks: { id: string; name: string; url: string }[
   } catch { }
 }
 
-async function loadTracksFromDB(): Promise<{ id: string; name: string; url: string }[]> {
+async function loadTracksFromDB(email?: string): Promise<{ id: string; name: string; url: string }[]> {
   try {
-    const db = await openAudioDB();
+    const db = await openAudioDB(email);
     return await new Promise((resolve) => {
       const tx = db.transaction(STORE_NAME, "readonly");
       const req = tx.objectStore(STORE_NAME).getAll();
@@ -92,6 +103,7 @@ export default function PomodoroTab({
   onOpenSettings,
   currentTheme,
   onNotify,
+  userEmail,
 }: PomodoroTabProps) {
   const [mode, setMode] = useState<Mode>("focus");
   const [unlimitedType, setUnlimitedType] = useState<"countup" | "countdown">(
@@ -143,17 +155,23 @@ export default function PomodoroTab({
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
-    loadTracksFromDB().then((dbTracks) => {
+    customAudioRef.current?.pause();
+    setSelectedTrackId(null);
+    setTrackTime(0);
+    setTrackDuration(0);
+    loadTracksFromDB(userEmail).then((dbTracks) => {
       if (dbTracks.length > 0) {
         setCustomTracks(dbTracks);
       } else {
         try {
-          const saved = localStorage.getItem("scholarsync_custom_tracks");
-          if (saved) setCustomTracks(JSON.parse(saved));
-        } catch { }
+          const saved = localStorage.getItem(getTracksStorageKey(userEmail));
+          setCustomTracks(saved ? JSON.parse(saved) : []);
+        } catch {
+          setCustomTracks([]);
+        }
       }
     });
-  }, []);
+  }, [userEmail]);
 
   const timerRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -542,9 +560,9 @@ export default function PomodoroTab({
       };
       const updated = [...customTracks, newTrack];
       setCustomTracks(updated);
-      saveTracksToDB(updated);
+      saveTracksToDB(updated, userEmail);
       try {
-        localStorage.setItem("scholarsync_custom_tracks", JSON.stringify(updated));
+        localStorage.setItem(getTracksStorageKey(userEmail), JSON.stringify(updated));
       } catch { }
       setAmbientType("custom");
       setSelectedTrackId(newTrack.id);
@@ -557,9 +575,9 @@ export default function PomodoroTab({
   const handleDeleteTrack = (id: string) => {
     const updated = customTracks.filter((t) => t.id !== id);
     setCustomTracks(updated);
-    saveTracksToDB(updated);
+    saveTracksToDB(updated, userEmail);
     try {
-      localStorage.setItem("scholarsync_custom_tracks", JSON.stringify(updated));
+      localStorage.setItem(getTracksStorageKey(userEmail), JSON.stringify(updated));
     } catch { }
     if (selectedTrackId === id) {
       customAudioRef.current?.pause();

@@ -12,11 +12,13 @@ import {
   ChevronDown,
   Sparkles,
   GraduationCap,
+  Trash2,
 } from "lucide-react";
 import {
   SavedAccount,
   getStoredAccounts,
   saveStoredAccount,
+  deleteStoredAccount,
   findAccountByEmail,
   encodePassword,
 } from "../accountsStorage";
@@ -61,6 +63,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess, currentUser
   const [showAccountList, setShowAccountList] = useState(false);
   const [signInStep, setSignInStep] = useState<"email" | "password">("email");
   const [showForgotPassword, setShowForgotPassword] = useState(false);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [newPassword, setNewPassword] = useState("");
   const [confirmNewPassword, setConfirmNewPassword] = useState("");
 
@@ -484,19 +487,65 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess, currentUser
                 <div className="mt-1.5 p-1 rounded-xl max-h-28 overflow-y-auto"
                   style={{ backgroundColor: "var(--bg-card-hover)", border: "1px solid var(--border)" }}>
                   {registeredAccounts.map((acc) => (
-                    <button
+                    <div
                       key={acc.id}
-                      type="button"
-                      onClick={() => handleSelectSavedAccount(acc)}
-                      className="w-full text-left p-1.5 rounded-lg flex items-center gap-2 cursor-pointer hover:bg-white/5 transition-colors"
+                      className="w-full p-1.5 rounded-lg flex items-center gap-2 hover:bg-white/5 transition-colors"
                     >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={acc.avatar} alt={acc.name} className="w-6 h-6 rounded-full object-cover" />
-                      <div className="flex-1 min-w-0">
-                        <p className="text-[11px] font-semibold truncate" style={{ color: "var(--text)" }}>{acc.name}</p>
-                        <p className="text-[10px] truncate" style={{ color: "var(--text-muted)" }}>{acc.email}</p>
-                      </div>
-                    </button>
+                      <button
+                        type="button"
+                        onClick={() => handleSelectSavedAccount(acc)}
+                        className="flex-1 min-w-0 text-left flex items-center gap-2 cursor-pointer"
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={acc.avatar} alt={acc.name} className="w-6 h-6 rounded-full object-cover shrink-0" />
+                        <div className="flex-1 min-w-0">
+                          <p className="text-[11px] font-semibold truncate" style={{ color: "var(--text)" }}>{acc.name}</p>
+                          <p className="text-[10px] truncate" style={{ color: "var(--text-muted)" }}>{acc.email}</p>
+                        </div>
+                      </button>
+                      {confirmDeleteId === acc.id ? (
+                        <div className="flex items-center gap-1 shrink-0">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              sound.playClick();
+                              deleteStoredAccount(acc.id);
+                              setRegisteredAccounts(getStoredAccounts());
+                              setConfirmDeleteId(null);
+                            }}
+                            className="px-2 py-0.5 rounded-md bg-rose-500 hover:bg-rose-400 text-white text-[10px] font-bold transition-colors cursor-pointer"
+                          >
+                            Delete
+                          </button>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              sound.playClick();
+                              setConfirmDeleteId(null);
+                            }}
+                            className="px-2 py-0.5 rounded-md border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)] text-[10px] font-semibold transition-colors cursor-pointer"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            sound.playClick();
+                            setConfirmDeleteId(acc.id);
+                          }}
+                          className="p-1 rounded-md text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 transition-colors cursor-pointer shrink-0"
+                          title={`Delete ${acc.name}`}
+                          aria-label={`Delete ${acc.name}`}
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
                   ))}
                 </div>
               )}
