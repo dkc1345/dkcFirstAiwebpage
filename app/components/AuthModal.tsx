@@ -82,6 +82,43 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess, currentUser
   if (!isOpen) return null;
 
   if (currentUser) {
+    const handleFacebookSignIn = () => {
+      setIsLoading(true);
+      setErrorMsg("");
+      sound.playClick();
+
+      setTimeout(() => {
+        setIsLoading(false);
+        sound.playSuccess();
+
+        const fbUserEmail = "maria.santos@student.edu";
+        let existing = findAccountByEmail(fbUserEmail);
+        if (!existing) {
+          existing = {
+            id: `account-facebook-${Date.now()}`,
+            name: "Maria Santos",
+            email: fbUserEmail,
+            passwordHash: encodePassword("facebook-oauth-token"),
+            avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
+            role: "STEM Scholar • Grade 12",
+            createdAt: new Date().toISOString(),
+            provider: "email",
+            lastLogin: new Date().toISOString(),
+          };
+          saveStoredAccount(existing);
+        }
+
+        const fbUserProfile: UserProfile = {
+          name: existing.name,
+          email: existing.email,
+          avatar: existing.avatar,
+          role: existing.role,
+          provider: "email",
+        };
+        onLoginSuccess(fbUserProfile);
+      }, 700);
+    };
+
     return (
       <div
         className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto animate-fadeIn"
@@ -356,7 +393,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess, currentUser
         provider: "google",
       };
       onLoginSuccess(googleUserProfile);
-    }, 700);
+    }, 500);
   };
 
   return (
@@ -410,13 +447,13 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess, currentUser
             or use your email account
           </p>
 
-          {/* Social buttons */}
+          {/* Social button */}
           <div className="flex items-center gap-2.5 mb-4">
             <button
               type="button"
               onClick={handleGoogleSignIn}
               disabled={isLoading}
-              className="flex-1 flex items-center justify-center py-2.5 rounded-xl transition-all cursor-pointer hover:border-indigo-400/40 active:scale-95 disabled:opacity-50"
+              className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl transition-all cursor-pointer hover:border-indigo-400/40 active:scale-95 disabled:opacity-50"
               style={{ backgroundColor: "var(--bg-input)", border: "1px solid var(--border)" }}
               title="Continue with Google"
             >
@@ -426,17 +463,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess, currentUser
                 <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" />
                 <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" />
               </svg>
-            </button>
-            <button
-              type="button"
-              disabled={isLoading}
-              className="flex-1 flex items-center justify-center py-2.5 rounded-xl transition-all cursor-pointer hover:border-indigo-400/40 active:scale-95 disabled:opacity-50"
-              style={{ backgroundColor: "var(--bg-input)", border: "1px solid var(--border)" }}
-              title="Continue with Facebook"
-            >
-              <svg className="w-5 h-5" viewBox="0 0 24 24" fill="#1877F2">
-                <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
-              </svg>
+              <span className="text-[12px] font-semibold" style={{ color: "var(--text)" }}>Continue with Google</span>
             </button>
           </div>
 
@@ -614,94 +641,94 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess, currentUser
             </form>
           ) : (
             <form onSubmit={handleEmailAuth} style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-            {signInStep === "email" ? (
-              <>
-                <input
-                  type="email"
-                  required
-                  placeholder="Email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full rounded-xl text-[13px] focus:outline-none focus:border-[var(--border-focus)] transition-all placeholder:text-[var(--text-muted)] placeholder:opacity-60"
-                  style={{ backgroundColor: "var(--bg-input)", border: "1px solid var(--border)", color: "var(--text)", padding: "11px 14px" }}
-                />
-                <button
-                  type="submit"
-                  disabled={isLoading}
-                  className="w-full py-3 rounded-xl font-bold text-[13px] tracking-wider uppercase transition-all duration-200 hover:brightness-110 active:scale-[0.99] cursor-pointer disabled:opacity-60 shadow-md"
-                  style={{ backgroundColor: "var(--accent)", color: "#ffffff" }}
-                >
-                  Next
-                </button>
-              </>
-            ) : (
-              <>
-                <div
-                  className="w-full rounded-xl text-[12px] flex items-center justify-between gap-2"
-                  style={{ backgroundColor: "var(--bg-input)", border: "1px solid var(--border)", color: "var(--text)", padding: "9px 14px" }}
-                >
-                  <span className="truncate font-medium">{email}</span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      sound.playClick();
-                      setSignInStep("email");
-                      setErrorMsg("");
-                    }}
-                    className="text-[11px] font-semibold shrink-0 cursor-pointer hover:underline"
-                    style={{ color: "var(--accent)" }}
-                  >
-                    Change
-                  </button>
-                </div>
-                <div className="relative">
+              {signInStep === "email" ? (
+                <>
                   <input
-                    type={showPassword ? "text" : "password"}
+                    type="email"
                     required
-                    placeholder="Password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
                     className="w-full rounded-xl text-[13px] focus:outline-none focus:border-[var(--border-focus)] transition-all placeholder:text-[var(--text-muted)] placeholder:opacity-60"
-                    style={{ backgroundColor: "var(--bg-input)", border: "1px solid var(--border)", color: "var(--text)", padding: "11px 40px 11px 14px" }}
+                    style={{ backgroundColor: "var(--bg-input)", border: "1px solid var(--border)", color: "var(--text)", padding: "11px 14px" }}
                   />
                   <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer hover:text-white transition-colors"
-                    style={{ color: "var(--text-subtle)" }}
-                    aria-label="Toggle password visibility"
+                    type="submit"
+                    disabled={isLoading}
+                    className="w-full py-3 rounded-xl font-bold text-[13px] tracking-wider uppercase transition-all duration-200 hover:brightness-110 active:scale-[0.99] cursor-pointer disabled:opacity-60 shadow-md"
+                    style={{ backgroundColor: "var(--accent)", color: "#ffffff" }}
                   >
-                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    Next
                   </button>
-                </div>
-                <div className="text-right -mt-0.5">
+                </>
+              ) : (
+                <>
+                  <div
+                    className="w-full rounded-xl text-[12px] flex items-center justify-between gap-2"
+                    style={{ backgroundColor: "var(--bg-input)", border: "1px solid var(--border)", color: "var(--text)", padding: "9px 14px" }}
+                  >
+                    <span className="truncate font-medium">{email}</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        sound.playClick();
+                        setSignInStep("email");
+                        setErrorMsg("");
+                      }}
+                      className="text-[11px] font-semibold shrink-0 cursor-pointer hover:underline"
+                      style={{ color: "var(--accent)" }}
+                    >
+                      Change
+                    </button>
+                  </div>
+                  <div className="relative">
+                    <input
+                      type={showPassword ? "text" : "password"}
+                      required
+                      placeholder="Password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      className="w-full rounded-xl text-[13px] focus:outline-none focus:border-[var(--border-focus)] transition-all placeholder:text-[var(--text-muted)] placeholder:opacity-60"
+                      style={{ backgroundColor: "var(--bg-input)", border: "1px solid var(--border)", color: "var(--text)", padding: "11px 40px 11px 14px" }}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer hover:text-white transition-colors"
+                      style={{ color: "var(--text-subtle)" }}
+                      aria-label="Toggle password visibility"
+                    >
+                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                  <div className="text-right -mt-0.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        sound.playClick();
+                        setErrorMsg("");
+                        setSuccessMsg("");
+                        setNewPassword("");
+                        setConfirmNewPassword("");
+                        setShowForgotPassword(true);
+                      }}
+                      className="text-[11px] font-medium cursor-pointer hover:underline"
+                      style={{ color: "var(--accent)" }}
+                    >
+                      Forgot your password?
+                    </button>
+                  </div>
                   <button
-                    type="button"
-                    onClick={() => {
-                      sound.playClick();
-                      setErrorMsg("");
-                      setSuccessMsg("");
-                      setNewPassword("");
-                      setConfirmNewPassword("");
-                      setShowForgotPassword(true);
-                    }}
-                    className="text-[11px] font-medium cursor-pointer hover:underline"
-                    style={{ color: "var(--accent)" }}
+                    type="submit"
+                    disabled={isLoading}
+                    className="w-full py-3 rounded-xl font-bold text-[13px] tracking-wider uppercase transition-all duration-200 hover:brightness-110 active:scale-[0.99] cursor-pointer disabled:opacity-60 shadow-md"
+                    style={{ backgroundColor: "var(--accent)", color: "#ffffff" }}
                   >
-                    Forgot your password?
+                    {isLoading ? "Signing in…" : "Sign In"}
                   </button>
-                </div>
-                <button
-                  type="submit"
-                  disabled={isLoading}
-                  className="w-full py-3 rounded-xl font-bold text-[13px] tracking-wider uppercase transition-all duration-200 hover:brightness-110 active:scale-[0.99] cursor-pointer disabled:opacity-60 shadow-md"
-                  style={{ backgroundColor: "var(--accent)", color: "#ffffff" }}
-                >
-                  {isLoading ? "Signing in…" : "Sign In"}
-                </button>
-              </>
-            )}
-          </form>
+                </>
+              )}
+            </form>
           )}
         </div>
 
