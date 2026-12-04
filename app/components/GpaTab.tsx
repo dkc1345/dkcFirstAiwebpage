@@ -52,7 +52,7 @@ export default function GpaTab({
   // Course creation state
   const [newCourseName, setNewCourseName] = useState("");
   const [newCourseCode, setNewCourseCode] = useState("");
-  const [newCourseType, setNewCourseType] = useState<"AP" | "Honors" | "Regular">("AP");
+  const [newCourseType, setNewCourseType] = useState<"AP" | "Honors" | "Regular">("Regular");
   const [newCourseGrade, setNewCourseGrade] = useState("A");
   const [newCourseCredits, setNewCourseCredits] = useState(4);
   const [courseToDelete, setCourseToDelete] = useState<{ id: string; name: string } | null>(null);
@@ -227,9 +227,8 @@ export default function GpaTab({
                         }
                         className="px-2.5 py-1.5 rounded-lg bg-[var(--bg-input)] border border-[var(--border)] text-scale-xs font-semibold text-indigo-400 focus:outline-none focus:border-[var(--border-focus)]"
                       >
-                        <option value="AP" className="bg-slate-900 text-white">AP (+1.0)</option>
-                        <option value="Honors" className="bg-slate-900 text-white">Honors (+0.5)</option>
                         <option value="Regular" className="bg-slate-900 text-white">Regular (+0.0)</option>
+                        <option value="Honors" className="bg-slate-900 text-white">Honors (+0.5)</option>
                       </select>
                     </td>
 
@@ -385,9 +384,8 @@ export default function GpaTab({
                 }
                 className="w-full px-2.5 py-2 rounded-xl bg-[var(--bg-card)] border border-[var(--border)] text-[var(--text)] text-scale-xs focus:outline-none focus:border-[var(--border-focus)]"
               >
-                <option value="AP">AP</option>
-                <option value="Honors">Honors</option>
                 <option value="Regular">Regular</option>
+                <option value="Honors">Honors</option>
               </select>
             </div>
 

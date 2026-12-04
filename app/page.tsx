@@ -13,8 +13,6 @@ import StemTab from "./components/StemTab";
 import ScheduleTab from "./components/ScheduleTab";
 import NotesTab from "./components/NotesTab";
 import AuthModal, { UserProfile } from "./components/AuthModal";
-import AiAssistantDrawer from "./components/AiAssistantDrawer";
-import AiChatTab from "./components/AiChatTab";
 import CommandPaletteModal from "./components/CommandPaletteModal";
 import SettingsModal from "./components/SettingsModal";
 import PomodoroSettingsModal, { PomodoroPresets, POMODORO_PRESET_PACKS } from "./components/PomodoroSettingsModal";
@@ -377,7 +375,7 @@ export default function Home() {
             if (!isSidebarCollapsed) setIsSidebarCollapsed(true);
             if (isSidebarOpen) setIsSidebarOpen(false);
           }}
-          className={`flex-1 min-w-0 transition-all duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] ${activeTab === "aichat" ? "p-0 overflow-hidden" : "page-content"}`}
+          className="flex-1 min-w-0 transition-all duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] page-content"
         >
 
           {/* dashboard */}
@@ -466,19 +464,10 @@ export default function Home() {
             <NotesTab userEmail={user?.email} />
           </div>
 
-          {/* aichat — full-page ChatGPT-style bot */}
-          <div
-            style={{ display: activeTab === "aichat" ? undefined : "none", padding: 0 }}
-            className="w-full flex flex-col animate-fadeIn"
-          >
-            <AiChatTab onExit={() => setActiveTab("dashboard")} />
-          </div>
-
         </main>
 
-        {/* Footer — hidden when inside full-screen AI chat */}
-        {activeTab !== "aichat" && (
-          <footer className="border-t border-[var(--border)] mt-auto" style={{ padding: 'var(--content-py) var(--content-px)' }}>
+        {/* Footer */}
+        <footer className="border-t border-[var(--border)] mt-auto" style={{ padding: 'var(--content-py) var(--content-px)' }}>
             <div className="max-w-7xl mx-auto flex items-center justify-between text-[12px] text-[var(--text-muted)]">
               <span className="font-semibold text-[var(--text-subtle)]">ScholarSync Academic Hub</span>
               <div className="flex items-center gap-3">
@@ -493,12 +482,9 @@ export default function Home() {
               </div>
             </div>
           </footer>
-        )}
       </div>
 
       {/* ── Overlays ─── */}
-      {activeTab !== "aichat" && <AiAssistantDrawer onNavigateTab={setActiveTab} />}
-
       <CommandPaletteModal
         isOpen={isCommandPaletteOpen}
         onClose={() => setIsCommandPaletteOpen(false)}
